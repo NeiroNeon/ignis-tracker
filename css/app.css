@@ -5,6 +5,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 
+/* --- Защита от выделения текста (приложение-инструмент, не сайт) --- */
 body {
   font-family: var(--font-body);
   background: var(--bg-0);
@@ -12,6 +13,17 @@ body {
   min-height: 100dvh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* Убирает подсветку тапа и двойной-тап зум на кнопках/карточках */
+  touch-action: manipulation;
+}
+/* Поля ввода — исключение: здесь выделение и вставка нужны */
+input, textarea, .selectable, .selectable * {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
 }
 
 /* --- Живой фон: медленно дрейфующие огненные пятна --- */
@@ -384,7 +396,9 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   -webkit-backdrop-filter: blur(6px);
 }
 .overlay.open { display: block; animation: fade-in var(--t-fast) var(--ease-out); }
+.overlay.closing { animation: fade-out var(--t-fast) var(--ease-inout) forwards; }
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
 
 .sheet {
   position: fixed;
@@ -404,9 +418,14 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   box-shadow: var(--shadow-2);
 }
 .sheet.open { display: block; animation: sheet-up var(--t-med) var(--ease-out); }
+.sheet.closing { animation: sheet-down var(--t-fast) var(--ease-inout) forwards; }
 @keyframes sheet-up {
   from { transform: translateX(-50%) translateY(100%); }
   to { transform: translateX(-50%) translateY(0); }
+}
+@keyframes sheet-down {
+  from { transform: translateX(-50%) translateY(0); }
+  to { transform: translateX(-50%) translateY(100%); }
 }
 .sheet-grab {
   width: 42px;

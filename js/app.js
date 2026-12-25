@@ -325,10 +325,34 @@ function tick(force = false) {
 let overlayAction = null;
 
 function openOverlay() { $('overlay').classList.add('open'); }
-function closeOverlay() { $('overlay').classList.remove('open'); document.querySelectorAll('.sheet.open').forEach((s) => s.classList.remove('open')); }
+let closeTimers = [];
+
+/* Мгновенное скрытие оверлея (для смены модалок и перед новым открытием) */
+function hideOverlayNow() {
+  closeTimers.forEach(clearTimeout);
+  closeTimers = [];
+  $('overlay').classList.remove('open', 'closing');
+  document.querySelectorAll('.sheet.open, .sheet.closing')
+    .forEach((s) => s.classList.remove('open', 'closing'));
+}
+
+/* Закрытие с анимацией: проигрываем sheet-down/fade-out, потом скрываем */
+function closeOverlay() {
+  const ov = $('overlay');
+  const sheets = document.querySelectorAll('.sheet.open');
+  if (!ov.classList.contains('open') && !sheets.length) return;
+  sheets.forEach((s) => { s.classList.remove('open'); s.classList.add('closing'); });
+  ov.classList.add('closing');
+  closeTimers.forEach(clearTimeout);
+  closeTimers = [setTimeout(() => {
+    ov.classList.remove('open', 'closing');
+    document.querySelectorAll('.sheet.closing').forEach((s) => s.classList.remove('closing'));
+    closeTimers = [];
+  }, 170)];
+}
 
 function openSheet(id) {
-  closeOverlay();
+  hideOverlayNow();
   openOverlay();
   $(id).classList.add('open');
 }
@@ -418,7 +442,6 @@ function openProfSheet(prof = null) {
   $('profPalette').querySelectorAll('.swatch').forEach((x) =>
     x.classList.toggle('selected', x.dataset.color === profForm.color));
   openSheet('sheetProf');
-  setTimeout(() => $('profName').focus(), 350);
 }
 
 $('profSave').addEventListener('click', () => {
@@ -472,7 +495,6 @@ function openSkillSheet() {
   $('skillIcons').querySelectorAll('.icon-pick').forEach((x) =>
     x.classList.toggle('selected', x.dataset.icon === 'star'));
   openSheet('sheetSkill');
-  setTimeout(() => $('skillName').focus(), 350);
 }
 
 $('skillSave').addEventListener('click', () => {
@@ -500,7 +522,6 @@ function openSaleSheet(prof, skill) {
   $('saleNote').value = '';
   $('saleSave').textContent = ready ? 'Продано — запустить КД' : 'Всё равно записать продажу';
   openSheet('sheetSale');
-  setTimeout(() => $('saleSum').focus(), 350);
 }
 
 $('saleSave').addEventListener('click', () => {
