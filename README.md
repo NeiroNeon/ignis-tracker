@@ -6,6 +6,8 @@
 Тёмный премиум PWA с выразительным моушен-дизайном.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-ignis--tracker-f5a524?style=for-the-badge&logo=github&logoColor=white)](https://neironeon.github.io/ignis-tracker/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-deployed-2b90d9?style=for-the-badge&logo=githubpages&logoColor=white)](https://neironeon.github.io/ignis-tracker/)
+[![Deploy](https://img.shields.io/github/actions/workflow/status/NeiroNeon/ignis-tracker/pages.yml?style=for-the-badge&label=Pages%20build&logo=githubactions&logoColor=white)](https://github.com/NeiroNeon/ignis-tracker/actions/workflows/pages.yml)
 [![Version](https://img.shields.io/badge/version-4.0.0-ff7a18?style=for-the-badge)](https://github.com/NeiroNeon/ignis-tracker/releases)
 [![PWA](https://img.shields.io/badge/PWA-ready-34d399?style=for-the-badge&logo=pwa&logoColor=white)](#-запуск)
 [![License MIT](https://img.shields.io/badge/license-MIT-60a5fa?style=for-the-badge)](LICENSE)
@@ -102,13 +104,19 @@ js/             config · utils · storage · motion · app
 sw.js           service worker
 ```
 
-Правила разработки — [RULES.md](RULES.md), аудит — [AUDIT.md](AUDIT.md).
+Правила разработки — [RULES.md](RULES.md), аудит — [AUDIT.md](AUDIT.md), планы развития — [ROADMAP.md](ROADMAP.md) (20 идей).
 
-## 🌐 Live-версия
+## 🌐 Live-версия (GitHub Pages)
 
-Приложение публикуется через **GitHub Pages** при каждом пуше в `main`:
+| | |
+|---|---|
+| 🟢 **Сайт** | **<https://neironeon.github.io/ignis-tracker/>** |
+| ⚙️ **Хостинг** | GitHub Pages (source: GitHub Actions) |
+| 🔁 **Деплой** | автоматически при каждом пуше в [`main`](https://github.com/NeiroNeon/ignis-tracker/tree/main) |
+| 📦 **Workflow** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) |
+| 📊 **Статус сборки** | [![Pages build](https://img.shields.io/github/actions/workflow/status/NeiroNeon/ignis-tracker/pages.yml?label=&style=flat-square)](https://github.com/NeiroNeon/ignis-tracker/actions/workflows/pages.yml) |
 
-**https://neironeon.github.io/ignis-tracker/**
+> 💡 Откройте ссылку в браузере или Telegram — приложение работает офлайн (PWA), данные хранятся локально на устройстве.
 
 Данные хранятся в localStorage браузера — каждая установка независима.
 
@@ -117,6 +125,8 @@ sw.js           service worker
 1. Форкни репозиторий или открой [Issue](https://github.com/NeiroNeon/ignis-tracker/issues)
 2. Прочитай [RULES.md](RULES.md) — дизайн и код-стиль
 3. Пул-реквест с описанием изменения
+
+Хочешь предложить фичу? Гляни [ROADMAP.md](ROADMAP.md) — 20 направлений развития, или открывай [Issue](https://github.com/NeiroNeon/ignis-tracker/issues).
 
 Нашёл баг или есть идея? Пиши в [Telegram-канал](https://t.me/IgnisTracker) или личку [@UrsaLoom](https://t.me/UrsaLoom), в Discord — **snouhydrogen**.
 
