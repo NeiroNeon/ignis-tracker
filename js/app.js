@@ -111,6 +111,16 @@ function renderDashboard() {
       </div>`;
     el.addEventListener('click', () => setView('profession', p.id));
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); openProfSheet(p); });
+    // Долгое нажатие → меню карточки: редактирование / поделиться
+    let pressT = null;
+    el.addEventListener('pointerdown', () => {
+      pressT = setTimeout(() => {
+        pressT = null;
+        openCardSheet(p);
+      }, 550);
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) =>
+      el.addEventListener(ev, () => clearTimeout(pressT)));
     return el;
   });
   grid.append(...cards);
@@ -252,6 +262,41 @@ function openSheet(id) {
 }
 
 $('overlay').addEventListener('click', closeOverlay);
+
+/* --- Меню карточки профессии (долгое нажатие) --- */
+let cardMenuProf = null;
+
+function openCardSheet(p) {
+  cardMenuProf = p;
+  $('cardSheetName').textContent = p.name;
+  openSheet('sheetCard');
+}
+
+$('cardEdit').addEventListener('click', () => {
+  const p = cardMenuProf;
+  closeOverlay();
+  if (p) openProfSheet(p);
+});
+
+$('cardShare').addEventListener('click', () => {
+  const p = cardMenuProf;
+  closeOverlay();
+  if (p) shareProfCard(p);
+});
+
+$('cardDelete').addEventListener('click', () => {
+  const p = cardMenuProf;
+  closeOverlay();
+  if (!p) return;
+  confirmSheet(`Удалить профессию «${p.name}» и все её навыки?`, () => {
+    state.professions = state.professions.filter((x) => x.id !== p.id);
+    for (const s of p.skills) delete state.skills[s.id];
+    storage.save(state);
+    if (activeProfId === p.id) activeProfId = null;
+    setView('dashboard');
+    toast('Профессия удалена');
+  });
+});
 
 /* --- Профессия --- */
 let profForm = { icon: 'anvil', color: PALETTE[0], editing: null };
@@ -570,6 +615,117 @@ function renderAnalytics() {
   });
 }
 
+/* ================= Шаринг карточки (PNG) ================= */
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** Рендер карточки профессии в PNG и скачивание/шеринг */
+async function shareProfCard(p) {
+  const W = 1080, H = 560, S = 2; // логические px и масштаб
+  const cv = document.createElement('canvas');
+  cv.width = W * S; cv.height = H * S;
+  const ctx = cv.getContext('2d');
+  ctx.scale(S, S);
+
+  // Фон: тёмный с огненным свечением
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#12101a');
+  bg.addColorStop(1, '#0a0a0f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W * 0.85, -80, 40, W * 0.85, -80, 620);
+  glow.addColorStop(0, 'rgba(255,122,24,0.28)');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  const glow2 = ctx.createRadialGradient(60, H + 60, 40, 60, H + 60, 520);
+  glow2.addColorStop(0, 'rgba(124,58,237,0.18)');
+  glow2.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Рамка карточки
+  roundRect(ctx, 48, 48, W - 96, H - 96, 36);
+  ctx.fillStyle = 'rgba(255,255,255,0.045)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Иконка профессии (цветной квадрат + первая буква)
+  const ix = 96, iy = 96, is = 120;
+  roundRect(ctx, ix, iy, is, is, 28);
+  ctx.fillStyle = p.color + '26';
+  ctx.fill();
+  ctx.strokeStyle = p.color + '55';
+  ctx.stroke();
+  ctx.fillStyle = p.color;
+  ctx.font = '700 58px Unbounded, Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText((p.name || '?').trim().charAt(0).toUpperCase(), ix + is / 2, iy + is / 2 + 4);
+
+  // Название и описание
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f4f2ee';
+  ctx.font = '600 46px Unbounded, Inter, sans-serif';
+  ctx.fillText(p.name.slice(0, 24), ix + is + 32, iy + 42);
+  if (p.desc) {
+    ctx.fillStyle = '#a8a5b0';
+    ctx.font = '400 26px Inter, sans-serif';
+    ctx.fillText(p.desc.slice(0, 48), ix + is + 32, iy + 92);
+  }
+
+  // Статистика: 4 колонки
+  const ready = p.skills.filter(isReady).length;
+  const sales = p.skills.reduce((a, s) => a + skillState(s.id).sales.length, 0);
+  const stats = [
+    { v: String(ready), l: 'готово', c: '#34d399' },
+    { v: String(p.skills.length - ready), l: 'на КД', c: '#f4f2ee' },
+    { v: String(sales), l: 'продаж', c: '#f4f2ee' },
+    { v: fmtMoney(profIncome(p)), l: `доход ${CONFIG.currency}`, c: '#f5a524' },
+  ];
+  const colW = (W - 192) / stats.length;
+  stats.forEach((st, i) => {
+    const cx = 96 + colW * i + colW / 2;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = st.c;
+    ctx.font = '700 52px Inter, sans-serif';
+    ctx.fillText(st.v, cx, H - 220);
+    ctx.fillStyle = '#6b6875';
+    ctx.font = '600 20px Inter, sans-serif';
+    ctx.fillText(st.l.toUpperCase(), cx, H - 172);
+  });
+
+  // Подвал: бренд
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6b6875';
+  ctx.font = '500 22px Inter, sans-serif';
+  ctx.fillText('🔥 Трекер Игниса · neironeon.github.io/ignis-tracker', W / 2, H - 96);
+
+  // Отдача: Web Share API с файлом, иначе скачивание
+  cv.toBlob(async (blob) => {
+    if (!blob) { toast('Не удалось создать изображение'); return; }
+    const file = new File([blob], `ignis-${safeId(p.name)}.png`, { type: 'image/png' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: p.name, text: `Моя профессия «${p.name}» — Трекер Игниса` });
+        return;
+      }
+    } catch { /* пользователь отменил — не считаем ошибкой */ }
+    download(file.name, blob, 'image/png');
+    toast('Карточка сохранена как PNG');
+  }, 'image/png');
+}
+
 /* ================= Данные ================= */
 
 $('btnExport').addEventListener('click', () => {
@@ -639,19 +795,7 @@ document.addEventListener('pointerdown', (e) => {
   if (card) ripple({ currentTarget: card, clientX: e.clientX, clientY: e.clientY });
 });
 
-// Долгое нажатие на карточку профессии — редактирование
-let pressTimer = null;
-document.addEventListener('pointerdown', (e) => {
-  const card = e.target.closest('.prof-card');
-  if (!card) return;
-  pressTimer = setTimeout(() => {
-    const idx = [...$('profGrid').children].indexOf(card);
-    const prof = state.professions[idx];
-    if (prof) openProfSheet(prof);
-  }, 550);
-});
-['pointerup', 'pointercancel', 'scroll'].forEach((ev) =>
-  document.addEventListener(ev, () => clearTimeout(pressTimer), { passive: true }));
+
 
 /* ================= Старт ================= */
 
@@ -669,6 +813,42 @@ setTimeout(() => $('splash').classList.add('hide'), CONFIG.splashMs);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+// PWA: баннер установки — после 2-го визита, при доступном prompt
+(function installPrompt() {
+  let deferred = null;
+  const KEY = 'ignis_install_dismissed';
+  const bar = $('installBar');
+  if (!bar) return;
+
+  const visits = Number(localStorage.getItem('ignis_visits') || 0) + 1;
+  localStorage.setItem('ignis_visits', String(visits));
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone || visits < 2 || localStorage.getItem(KEY)) return;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    bar.classList.remove('hidden');
+    bar.classList.add('show');
+  });
+
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const { outcome } = await deferred.userChoice;
+    bar.classList.add('hidden');
+    if (outcome === 'accepted') toast('Приложение установлено');
+    deferred = null;
+  });
+
+  $('installClose').addEventListener('click', () => {
+    localStorage.setItem(KEY, '1');
+    bar.classList.add('hidden');
+  });
+
+  window.addEventListener('appinstalled', () => bar.classList.add('hidden'));
+})();
 
 // PWA: ярлыки (shortcuts) — deep-link ?action=…
 (function handleShortcuts() {

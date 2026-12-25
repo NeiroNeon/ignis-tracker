@@ -141,6 +141,21 @@
   </main>
 </div>
 
+<!-- Баннер установки PWA -->
+<div class="install-bar hidden" id="installBar" role="dialog" aria-label="Установить приложение">
+  <div class="install-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.3-3.7-7.2C13.8 6.6 13 4.8 13 2c-3.5 1.8-5 4.7-5 7.5 0 1.6.6 2.9 1.5 4C9 12 8 10.5 8 9c-1.8 1.5-3 3.8-3 6.5C5 19.2 7.6 22 12 22z"/></svg>
+  </div>
+  <div class="install-text">
+    <b>Установить Трекер Игниса?</b>
+    <span>Работает офлайн, как приложение</span>
+  </div>
+  <button class="btn primary install-go" id="installBtn">Установить</button>
+  <button class="icon-btn install-x" id="installClose" aria-label="Закрыть">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+</div>
+
 <!-- FAB: добавить -->
 <button class="fab" id="fab" aria-label="Добавить">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -168,6 +183,24 @@
 
 <!-- Оверлей -->
 <div class="overlay" id="overlay"></div>
+
+<!-- Сит: меню карточки профессии -->
+<div class="sheet" id="sheetCard">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" id="cardSheetName">Профессия</div>
+  <button class="btn block" id="cardShare" style="margin-bottom:10px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+    Поделиться карточкой (PNG)
+  </button>
+  <button class="btn block" id="cardEdit" style="margin-bottom:10px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+    Редактировать
+  </button>
+  <button class="btn danger block" id="cardDelete">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Удалить профессию
+  </button>
+</div>
 
 <!-- Сит: профессия -->
 <div class="sheet" id="sheetProf">

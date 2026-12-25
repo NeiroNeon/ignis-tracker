@@ -5,7 +5,7 @@
 
 export const CONFIG = {
   name: 'Трекер Игниса',
-  version: '4.1.0',
+  version: '4.2.0',
   storageKey: 'ignis_tracker_v4',
   defaultCdHours: 168, // 7 дней
   splashMs: 1400,
