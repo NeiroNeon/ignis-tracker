@@ -274,6 +274,49 @@
   <button class="btn primary block" id="saleSave">Продано — запустить КД</button>
 </div>
 
+<!-- Сит: меню навыка -->
+<div class="sheet" id="sheetSkillMenu">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" id="skillMenuName">Навык</div>
+  <button class="btn block" id="skillMenuCd" style="margin-bottom:10px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    Скорректировать КД
+  </button>
+  <button class="btn danger block" id="skillMenuDelete">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Удалить навык
+  </button>
+</div>
+
+<!-- Сит: редактор КД -->
+<div class="sheet" id="sheetCdEdit">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" id="cdEditTitle">Корректировка КД</div>
+  <div class="seg" id="cdEditMode" role="tablist">
+    <button class="seg-btn active" data-mode="left" role="tab">Остаток</button>
+    <button class="seg-btn" data-mode="total" role="tab">Полное КД</button>
+  </div>
+  <div class="cd-fields">
+    <div class="field">
+      <label for="cdEditD">Дни</label>
+      <input class="input" id="cdEditD" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="cdEditH">Часы</label>
+      <input class="input" id="cdEditH" type="number" min="0" max="23" step="1" inputmode="numeric" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="cdEditM">Минуты</label>
+      <input class="input" id="cdEditM" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="0">
+    </div>
+  </div>
+  <div class="cd-hint" id="cdEditHint"></div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+    <button class="btn" id="cdEditCancel">Отмена</button>
+    <button class="btn primary" id="cdEditSave">Сохранить</button>
+  </div>
+</div>
+
 <!-- Сит: подтверждение -->
 <div class="sheet" id="sheetConfirm">
   <div class="sheet-grab"></div>

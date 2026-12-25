@@ -8,7 +8,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-ignis--tracker-f5a524?style=for-the-badge&logo=github&logoColor=white)](https://neironeon.github.io/ignis-tracker/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-deployed-2b90d9?style=for-the-badge&logo=githubpages&logoColor=white)](https://neironeon.github.io/ignis-tracker/)
 [![Deploy](https://img.shields.io/github/actions/workflow/status/NeiroNeon/ignis-tracker/pages.yml?style=for-the-badge&label=Pages%20build&logo=githubactions&logoColor=white)](https://github.com/NeiroNeon/ignis-tracker/actions/workflows/pages.yml)
-[![Version](https://img.shields.io/badge/version-4.3.0-ff7a18?style=for-the-badge)](https://github.com/NeiroNeon/ignis-tracker/releases)
+[![Version](https://img.shields.io/badge/version-4.4.0-ff7a18?style=for-the-badge)](https://github.com/NeiroNeon/ignis-tracker/releases)
 [![PWA](https://img.shields.io/badge/PWA-ready-34d399?style=for-the-badge&logo=pwa&logoColor=white)](#-запуск)
 [![License MIT](https://img.shields.io/badge/license-MIT-60a5fa?style=for-the-badge)](LICENSE)
 

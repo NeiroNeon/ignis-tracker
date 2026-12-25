@@ -593,6 +593,48 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   padding: 4px 6px;
 }
 
+/* --- Редактор КД --- */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+  margin-bottom: 14px;
+}
+.seg-btn {
+  padding: 9px 10px;
+  border: none;
+  border-radius: calc(var(--r-md) - 3px);
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg-btn.active {
+  background: var(--accent-grad);
+  color: #fff;
+}
+.cd-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.cd-fields .field { margin-bottom: 0; }
+.cd-fields .input { text-align: center; font-size: 17px; font-weight: 700; }
+.cd-hint {
+  font-size: 12.5px;
+  color: var(--text-3);
+  margin-bottom: 14px;
+  min-height: 16px;
+}
+
 /* --- Статистика (ROADMAP #13) --- */
 .stat-tiles {
   display: grid;

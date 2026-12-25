@@ -168,8 +168,18 @@ function renderSkills() {
     el.addEventListener('click', () => openSaleSheet(prof, skill));
     el.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      confirmSheet(`Удалить навык «${skill.name}»?`, () => deleteSkill(prof, skill));
+      openSkillMenu(prof, skill);
     });
+    // Долгое нажатие → меню навыка: корректировка КД / удаление
+    let pressT = null;
+    el.addEventListener('pointerdown', () => {
+      pressT = setTimeout(() => {
+        pressT = null;
+        openSkillMenu(prof, skill);
+      }, 550);
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) =>
+      el.addEventListener(ev, () => clearTimeout(pressT)));
     return el;
   });
   list.append(...cards);
@@ -532,6 +542,124 @@ function deleteSkill(prof, skill) {
 
 /* --- Подтверждение --- */
 let confirmAction = null;
+
+/* ================= Меню навыка и редактор КД ================= */
+
+let skillMenuTarget = null; // { prof, skill }
+let cdEditTarget = null;    // { prof, skill }
+let cdEditMode = 'left';    // 'left' | 'total'
+
+function openSkillMenu(prof, skill) {
+  skillMenuTarget = { prof, skill };
+  $('skillMenuName').textContent = skill.name;
+  openSheet('sheetSkillMenu');
+}
+
+$('skillMenuCd').addEventListener('click', () => {
+  const t = skillMenuTarget;
+  closeOverlay();
+  if (t) openCdEdit(t.prof, t.skill);
+});
+
+$('skillMenuDelete').addEventListener('click', () => {
+  const t = skillMenuTarget;
+  closeOverlay();
+  if (t) confirmSheet(`Удалить навык «${t.skill.name}»?`, () => deleteSkill(t.prof, t.skill));
+});
+
+function openCdEdit(prof, skill) {
+  cdEditTarget = { prof, skill };
+  cdEditMode = 'left';
+  $('cdEditTitle').textContent = `КД: ${skill.name}`;
+  document.querySelectorAll('#cdEditMode .seg-btn').forEach((b) =>
+    b.classList.toggle('active', b.dataset.mode === 'left'));
+  const st = skillState(skill.id);
+  if (isReady(skill)) {
+    // Готов — стартуем с полного КД профессии
+    cdEditMode = 'total';
+    document.querySelectorAll('#cdEditMode .seg-btn').forEach((b) =>
+      b.classList.toggle('active', b.dataset.mode === 'total'));
+    setCdFields(prof.cdHours * 3600 * 1000);
+  } else {
+    setCdFields(Math.max(0, (st.readyAt || 0) - Date.now()));
+  }
+  updateCdHint();
+  openSheet('sheetCdEdit');
+}
+
+/** Расставить мс по полям д/ч/м */
+function setCdFields(ms) {
+  const totalMin = Math.round(ms / 60000);
+  $('cdEditD').value = Math.floor(totalMin / 1440) || '';
+  $('cdEditH').value = Math.floor((totalMin % 1440) / 60) || '';
+  $('cdEditM').value = totalMin % 60 || '';
+}
+
+/** Прочитать поля д/ч/м → мс (0 если пусто) */
+function readCdFields() {
+  const d = Math.max(0, Number($('cdEditD').value) || 0);
+  const h = Math.max(0, Number($('cdEditH').value) || 0);
+  const m = Math.max(0, Number($('cdEditM').value) || 0);
+  return (d * 1440 + h * 60 + m) * 60000;
+}
+
+function updateCdHint() {
+  const ms = readCdFields();
+  const hint = $('cdEditHint');
+  if (ms <= 0) {
+    hint.textContent = cdEditMode === 'left'
+      ? 'Остаток 0 — навык будет готов сразу'
+      : 'КД 0 — навык будет готов сразу после сохранения';
+    return;
+  }
+  hint.textContent = cdEditMode === 'left'
+    ? `Будет готов через ${fmtMs(ms)}`
+    : `КД запустится сейчас и закончится через ${fmtMs(ms)}`;
+}
+
+document.querySelectorAll('#cdEditMode .seg-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    if (cdEditMode === b.dataset.mode) return;
+    // Пересчитать поля при переключении режима
+    const ms = readCdFields();
+    cdEditMode = b.dataset.mode;
+    document.querySelectorAll('#cdEditMode .seg-btn').forEach((x) =>
+      x.classList.toggle('active', x === b));
+    if (cdEditMode === 'total') {
+      // Остаток → полное: если навык готов, отсчитываем от текущего момента
+      setCdFields(ms > 0 ? ms : (cdEditTarget ? cdEditTarget.prof.cdHours * 3600 * 1000 : 0));
+    } else {
+      setCdFields(ms);
+    }
+    updateCdHint();
+  });
+});
+
+['cdEditD', 'cdEditH', 'cdEditM'].forEach((id) =>
+  $(id).addEventListener('input', updateCdHint));
+
+$('cdEditCancel').addEventListener('click', closeOverlay);
+
+$('cdEditSave').addEventListener('click', () => {
+  if (!cdEditTarget) return;
+  const { prof, skill } = cdEditTarget;
+  const ms = readCdFields();
+  const st = state.skills[skill.id] || (state.skills[skill.id] = { readyAt: null, sales: [] });
+  if (cdEditMode === 'left') {
+    // Установка момента готовности: «через N» или «готов»
+    st.readyAt = ms > 0 ? Date.now() + ms : null;
+    toast(ms > 0
+      ? `Остаток КД: ${fmtMs(ms)}`
+      : `«${skill.name}» — готов к продаже`);
+  } else {
+    // Полный запуск КД на заданную длительность (перезапуск)
+    st.readyAt = Date.now() + ms;
+    toast(ms > 0 ? `КД перезапущен на ${fmtMs(ms)}` : 'КД сброшен — навык готов');
+  }
+  storage.save(state);
+  closeOverlay();
+  renderSkills();
+});
 
 function confirmSheet(text, onYes) {
   $('confirmText').textContent = text;
