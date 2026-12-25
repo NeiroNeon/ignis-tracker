@@ -1,0 +1,71 @@
+/* ============================================================
+   Ignis Tracker — дизайн-система. Токены.
+   Тёмный премиум: глубокий уголь, стекло, золотой огонь.
+   ============================================================ */
+
+:root {
+  /* --- Поверхности (иерархия светлотой: выше = светлее) --- */
+  --bg-0: #0a0a0f;            /* фон страницы */
+  --bg-1: #101018;            /* поверхности 1-го уровня */
+  --bg-2: #16161f;            /* карточки */
+  --bg-3: #1d1d29;            /* всплывающие элементы */
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --edge-highlight: rgba(255, 255, 255, 0.12); /* блик верхней грани */
+
+  /* --- Текст --- */
+  --text-1: #f4f2ee;
+  --text-2: #a8a5b0;
+  --text-3: #6b6875;
+
+  /* --- Акцент: огонь Ignis --- */
+  --accent: #f5a524;
+  --accent-hot: #ff7a18;
+  --accent-deep: #c2410c;
+  --accent-soft: rgba(245, 165, 36, 0.14);
+  --accent-glow: rgba(245, 165, 36, 0.35);
+  --on-accent: #1a1006;
+  --accent-grad: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #ff7a18 100%);
+
+  /* --- Статусы --- */
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.14);
+
+  /* --- Радиусы --- */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-full: 999px;
+
+  /* --- Тени (только плавающие элементы) --- */
+  --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 24px var(--accent-glow);
+
+  /* --- Типографика --- */
+  --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* --- Моушен --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 560ms;
+
+  /* --- Слои --- */
+  --z-nav: 40;
+  --z-sheet: 60;
+  --z-toast: 80;
+  --z-splash: 100;
+
+  color-scheme: dark;
+}

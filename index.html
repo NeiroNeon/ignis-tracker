@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="description" content="Трекер Игниса — профессии, навыки и продажи с таймерами отката">
+  <title>Трекер Игниса</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- Живой огненный фон -->
+<div class="aurora" aria-hidden="true"></div>
+
+<!-- Сплэш -->
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="splash-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.3-3.7-7.2C13.8 6.6 13 4.8 13 2c-3.5 1.8-5 4.7-5 7.5 0 1.6.6 2.9 1.5 4C9 12 8 10.5 8 9c-1.8 1.5-3 3.8-3 6.5C5 19.2 7.6 22 12 22z"/></svg>
+    </div>
+    <div class="splash-name">ТРЕКЕР ИГНИС</div>
+    <div class="splash-bar"></div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Шапка -->
+  <header class="header">
+    <div class="header-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.3-3.7-7.2C13.8 6.6 13 4.8 13 2c-3.5 1.8-5 4.7-5 7.5 0 1.6.6 2.9 1.5 4C9 12 8 10.5 8 9c-1.8 1.5-3 3.8-3 6.5C5 19.2 7.6 22 12 22z"/></svg>
+    </div>
+    <div class="header-title" id="headerTitle">Трекер Игниса</div>
+    <button class="icon-btn hidden" id="btnBack" aria-label="Назад" title="Назад">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    </button>
+  </header>
+
+  <main id="contentRoot">
+
+    <!-- ===== Дашборд ===== -->
+    <section class="view active" id="viewDashboard">
+      <h2 class="section-title">Профессии</h2>
+      <div class="prof-grid" id="profGrid"></div>
+      <div class="empty hidden" id="profEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.3-3.7-7.2C13.8 6.6 13 4.8 13 2c-3.5 1.8-5 4.7-5 7.5 0 1.6.6 2.9 1.5 4C9 12 8 10.5 8 9c-1.8 1.5-3 3.8-3 6.5C5 19.2 7.6 22 12 22z"/></svg>
+        <h3>Пока пусто</h3>
+        <p>Создай первую профессию и начни отслеживать навыки</p>
+      </div>
+    </section>
+
+    <!-- ===== Навыки профессии ===== -->
+    <section class="view" id="viewProfession">
+      <h2 class="section-title">Навыки</h2>
+      <div class="skill-list" id="skillList"></div>
+      <div class="empty hidden" id="skillEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>
+        <h3>Нет навыков</h3>
+        <p>Добавь навык, чтобы отслеживать КД и продажи</p>
+      </div>
+    </section>
+
+    <!-- ===== Обзор ===== -->
+    <section class="view" id="viewInsights">
+      <h2 class="section-title">Обзор</h2>
+      <div class="metrics" id="metricsGrid"></div>
+    </section>
+
+    <!-- ===== Календарь ===== -->
+    <section class="view" id="viewCalendar">
+      <h2 class="section-title">Календарь продаж</h2>
+      <div class="card" style="padding: 18px;">
+        <div class="cal-head">
+          <button class="icon-btn" id="calPrev" aria-label="Предыдущий месяц">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="cal-title" id="calTitle"></div>
+          <button class="icon-btn" id="calNext" aria-label="Следующий месяц">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-stats" id="calStats"></div>
+      </div>
+    </section>
+
+    <!-- ===== Аналитика ===== -->
+    <section class="view" id="viewAnalytics">
+      <h2 class="section-title">Лидеры по доходу</h2>
+      <div class="card" style="padding: 18px;" id="analyticsCard">
+        <div id="analyticsBars"></div>
+      </div>
+      <h2 class="section-title">Данные</h2>
+      <div class="card" style="padding: 18px;">
+        <div class="data-actions">
+          <button class="btn" id="btnExport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            Экспорт JSON
+          </button>
+          <button class="btn" id="btnImport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+            Импорт JSON
+          </button>
+          <button class="btn" id="btnExportCsv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            CSV
+          </button>
+          <button class="btn danger" id="btnClear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Очистить
+          </button>
+        </div>
+        <input type="file" id="fileInput" accept=".json" class="hidden">
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- FAB: добавить -->
+<button class="fab" id="fab" aria-label="Добавить">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+</button>
+
+<!-- Нижняя навигация -->
+<nav class="nav" aria-label="Основная навигация">
+  <div class="nav-item active" data-tab="dashboard" role="button" tabindex="0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    Профессии
+  </div>
+  <div class="nav-item" data-tab="insights" role="button" tabindex="0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+    Обзор
+  </div>
+  <div class="nav-item" data-tab="calendar" role="button" tabindex="0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+    Календарь
+  </div>
+  <div class="nav-item" data-tab="analytics" role="button" tabindex="0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg>
+    Данные
+  </div>
+</nav>
+
+<!-- Оверлей -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Сит: профессия -->
+<div class="sheet" id="sheetProf">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" id="sheetProfTitle">Новая профессия</div>
+  <div class="field">
+    <label for="profName">Название</label>
+    <input class="input" id="profName" maxlength="40" placeholder="Кузнец" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="profDesc">Описание</label>
+    <input class="input" id="profDesc" maxlength="120" placeholder="Необязательно" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="profCd">КД (часов)</label>
+    <input class="input" id="profCd" type="number" min="1" max="9999" value="168">
+  </div>
+  <div class="field">
+    <label>Иконка</label>
+    <div class="icon-picker" id="profIcons"></div>
+  </div>
+  <div class="field">
+    <label>Цвет</label>
+    <div class="palette" id="profPalette"></div>
+  </div>
+  <button class="btn primary block" id="profSave">Сохранить</button>
+</div>
+
+<!-- Сит: навык -->
+<div class="sheet" id="sheetSkill">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title">Новый навык</div>
+  <div class="field">
+    <label for="skillName">Название</label>
+    <input class="input" id="skillName" maxlength="40" placeholder="Шедевр кузнеца" autocomplete="off">
+  </div>
+  <div class="field">
+    <label>Иконка</label>
+    <div class="icon-picker" id="skillIcons"></div>
+  </div>
+  <button class="btn primary block" id="skillSave">Добавить</button>
+</div>
+
+<!-- Сит: продажа -->
+<div class="sheet" id="sheetSale">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" id="sheetSaleTitle">Отметить продажу</div>
+  <div class="field">
+    <label for="saleSum">Сумма (₲)</label>
+    <input class="input" id="saleSum" type="number" min="0" step="1" placeholder="0">
+  </div>
+  <div class="field">
+    <label for="saleNote">Заметка</label>
+    <input class="input" id="saleNote" maxlength="200" placeholder="Необязательно" autocomplete="off">
+  </div>
+  <button class="btn primary block" id="saleSave">Продано — запустить КД</button>
+</div>
+
+<!-- Сит: подтверждение -->
+<div class="sheet" id="sheetConfirm">
+  <div class="sheet-grab"></div>
+  <div class="sheet-title" id="confirmTitle">Подтверждение</div>
+  <p id="confirmText" style="color: var(--text-2); font-size: 14px; margin-bottom: 18px;"></p>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+    <button class="btn" id="confirmNo">Отмена</button>
+    <button class="btn danger" id="confirmYes">Удалить</button>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
