@@ -70,7 +70,7 @@ body {
   align-items: center;
   gap: 12px;
   padding: calc(12px + env(safe-area-inset-top)) 0 12px;
-  background: linear-gradient(to bottom, rgba(10, 10, 15, 0.92), rgba(10, 10, 15, 0.65) 70%, transparent);
+  background: linear-gradient(to bottom, var(--header-fade-1), var(--header-fade-2) 70%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -121,6 +121,16 @@ body {
 .icon-btn:hover { color: var(--text-1); border-color: var(--glass-border-strong); background: var(--glass-strong); }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn.accent { color: var(--accent); border-color: rgba(245, 165, 36, 0.3); }
+
+/* Кнопка темы (шапка): в тёмной теме — солнце, в светлой — луна */
+#btnTheme svg { width: 19px; height: 19px; }
+:root[data-theme="light"] #btnTheme .ic-sun { display: none; }
+:root:not([data-theme="light"]) #btnTheme .ic-moon { display: none; }
+
+/* Плавная смена темы */
+body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
+  transition: background-color var(--t-med) var(--ease-out), border-color var(--t-med) var(--ease-out), color var(--t-med) var(--ease-out);
+}
 
 /* --- View и переходы --- */
 .view { display: none; }
@@ -336,7 +346,7 @@ body {
   gap: 4px;
   padding: 6px;
   border-radius: var(--r-full);
-  background: rgba(16, 16, 24, 0.82);
+  background: var(--nav-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -369,7 +379,7 @@ body {
   inset: 0;
   z-index: var(--z-sheet);
   display: none;
-  background: rgba(5, 5, 8, 0.6);
+  background: var(--scrim);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }

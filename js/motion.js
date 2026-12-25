@@ -63,6 +63,37 @@ export function pulse(el, ok) {
   setTimeout(() => el.classList.remove(cls), 750);
 }
 
+/* --- Звуковой и тактильный сигнал «КД готов» --- */
+
+let audioCtx = null;
+
+/** Короткий восходящий аккорд (WebAudio, без файлов) */
+export function chime() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = t0 + i * 0.09;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.55);
+    });
+  } catch { /* звук не критичен */ }
+}
+
+/** Вибро-паттерн (если устройство поддерживает) */
+export function buzz(pattern = [80]) {
+  try { navigator.vibrate?.(pattern); } catch { /* нет вибро — ок */ }
+}
+
 /** Тост с кнопкой отмены */
 export function toast(message, { actionLabel, onAction, duration = 4000 } = {}) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());

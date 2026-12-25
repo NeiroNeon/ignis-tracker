@@ -3,7 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#0a0a0f" id="metaTheme">
+  <script>
+    /* Ранняя установка темы — до отрисовки, без вспышки */
+    (function () {
+      try {
+        var raw = localStorage.getItem('ignis_tracker_v4');
+        var t = raw && JSON.parse(raw).theme;
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = document.getElementById('metaTheme');
+        if (meta) meta.content = t === 'light' ? '#f6f4f0' : '#0a0a0f';
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
   <meta name="description" content="Трекер Игниса — профессии, навыки и продажи с таймерами отката">
   <title>Трекер Игниса</title>
   <link rel="manifest" href="manifest.json">
@@ -38,6 +51,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.3-3.7-7.2C13.8 6.6 13 4.8 13 2c-3.5 1.8-5 4.7-5 7.5 0 1.6.6 2.9 1.5 4C9 12 8 10.5 8 9c-1.8 1.5-3 3.8-3 6.5C5 19.2 7.6 22 12 22z"/></svg>
     </div>
     <div class="header-title" id="headerTitle">Трекер Игниса</div>
+    <button class="icon-btn" id="btnTheme" aria-label="Переключить тему" title="Тема">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+    </button>
     <button class="icon-btn hidden" id="btnBack" aria-label="Назад" title="Назад">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
     </button>

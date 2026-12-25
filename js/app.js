@@ -5,7 +5,7 @@
 import { CONFIG, PALETTE, PROF_ICONS, SKILL_ICONS, SKILL_COLORS } from './config.js';
 import { esc, escAttr, safeId, genId, fmtMs, fmtMoney, fmtDate, fmtTime, dayKey, download } from './utils.js';
 import { Storage } from './storage.js';
-import { countUp, cascade, ripple, pulse, toast } from './motion.js';
+import { countUp, cascade, ripple, pulse, toast, chime, buzz } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,6 +18,26 @@ let activeProfId = null;
 let calMonth = new Date(); // первый день текущего месяца
 let timerId = null;
 let readySnap = '';
+
+/* ================= Тема ================= */
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const meta = $('metaTheme');
+  if (meta) meta.content = t === 'light' ? '#f6f4f0' : '#0a0a0f';
+}
+
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+$('btnTheme').addEventListener('click', () => {
+  const next = currentTheme() === 'light' ? 'dark' : 'light';
+  state.theme = next;
+  storage.save(state);
+  applyTheme(next);
+  toast(next === 'light' ? 'Светлая тема' : 'Тёмная тема');
+});
 
 /* ================= Навигация ================= */
 
@@ -181,23 +201,40 @@ function updateRings() {
 }
 
 function tick(force = false) {
-  if (view !== 'profession') return;
   const snap = state.professions.flatMap((p) =>
     p.skills.map((s) => `${s.id}:${isReady(s) ? 1 : 0}`)).join('|');
   if (snap === readySnap && !force) {
-    updateRings(); // точечное обновление без пересборки DOM
+    if (view === 'profession') updateRings(); // точечное обновление без пересборки DOM
     return;
   }
   const prev = readySnap;
   readySnap = snap;
-  renderSkills();
-  // Пульс только у карточек, сменивших статус
-  if (prev) {
-    document.querySelectorAll('.skill-card').forEach((el) => {
-      const before = prev.split('|').includes(`${el.dataset.skill}:1`);
-      const now = snap.split('|').includes(`${el.dataset.skill}:1`);
-      if (before !== now) pulse(el, now);
-    });
+  if (view === 'profession') {
+    renderSkills();
+    // Пульс только у карточек, сменивших статус
+    if (prev) {
+      document.querySelectorAll('.skill-card').forEach((el) => {
+        const before = prev.split('|').includes(`${el.dataset.skill}:1`);
+        const now = snap.split('|').includes(`${el.dataset.skill}:1`);
+        if (before !== now) pulse(el, now);
+      });
+    }
+  }
+  // Сигналы «КД готов» — из любой вкладки приложения
+  if (prev && !force) {
+    const becameReady = snap.split('|').filter((x) => x.endsWith(':1'))
+      .filter((x) => !prev.includes(x));
+    if (becameReady.length) {
+      chime();
+      buzz([90, 60, 90]);
+      const readyIds = becameReady.map((x) => x.split(':')[0]);
+      const first = state.professions.flatMap((p) =>
+        p.skills.map((s) => ({ p, s }))).find(({ s }) => readyIds.includes(s.id));
+      if (first) {
+        const more = becameReady.length > 1 ? ` и ещё ${becameReady.length - 1}` : '';
+        toast(`«${first.s.name}» готов к продаже${more}`, { duration: 5000 });
+      }
+    }
   }
 }
 
@@ -621,6 +658,7 @@ document.addEventListener('pointerdown', (e) => {
 buildPickers();
 buildSkillPicker();
 storage.save(state);
+applyTheme(state.theme || currentTheme());
 startTimer();
 setView('dashboard');
 
@@ -631,3 +669,17 @@ setTimeout(() => $('splash').classList.add('hide'), CONFIG.splashMs);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+// PWA: ярлыки (shortcuts) — deep-link ?action=…
+(function handleShortcuts() {
+  const action = new URLSearchParams(location.search).get('action');
+  if (!action) return;
+  history.replaceState(null, '', location.pathname);
+  if (action === 'new-prof') openProfSheet();
+  else if (action === 'new-skill') {
+    if (state.professions.length) {
+      setView('profession', state.professions[0].id);
+      openSkillSheet();
+    } else openProfSheet();
+  } else if (action === 'export') $('btnExport').click();
+})();

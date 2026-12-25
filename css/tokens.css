@@ -14,6 +14,10 @@
   --glass-border: rgba(255, 255, 255, 0.09);
   --glass-border-strong: rgba(255, 255, 255, 0.16);
   --edge-highlight: rgba(255, 255, 255, 0.12); /* блик верхней грани */
+  --header-fade-1: rgba(10, 10, 15, 0.92);     /* градиент шапки */
+  --header-fade-2: rgba(10, 10, 15, 0.65);
+  --nav-bg: rgba(16, 16, 24, 0.82);            /* фон нижней навигации */
+  --scrim: rgba(5, 5, 8, 0.6);                 /* затемнение под ситами */
 
   /* --- Текст --- */
   --text-1: #f4f2ee;
@@ -68,4 +72,42 @@
   --z-splash: 100;
 
   color-scheme: dark;
+}
+
+/* ============================================================
+   Светлая тема — переопределение поверхностей и текста.
+   Акценты (огонь Ignis) остаются, фон и стекло инвертируются.
+   ============================================================ */
+
+:root[data-theme="light"] {
+  --bg-0: #f6f4f0;
+  --bg-1: #efece6;
+  --bg-2: #ffffff;
+  --bg-3: #ffffff;
+  --glass: rgba(20, 16, 8, 0.045);
+  --glass-strong: rgba(20, 16, 8, 0.08);
+  --glass-border: rgba(20, 16, 8, 0.10);
+  --glass-border-strong: rgba(20, 16, 8, 0.18);
+  --edge-highlight: rgba(255, 255, 255, 0.9);
+  --header-fade-1: rgba(246, 244, 240, 0.94);
+  --header-fade-2: rgba(246, 244, 240, 0.7);
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --scrim: rgba(40, 32, 18, 0.35);
+
+  --text-1: #1c1a22;
+  --text-2: #56525f;
+  --text-3: #8b8794;
+
+  --accent-soft: rgba(245, 165, 36, 0.16);
+  --accent-glow: rgba(245, 165, 36, 0.28);
+  --on-accent: #241505;
+
+  --success-soft: rgba(16, 158, 110, 0.14);
+  --danger-soft: rgba(220, 68, 68, 0.12);
+  --info-soft: rgba(59, 130, 246, 0.12);
+
+  --shadow-1: 0 4px 16px rgba(60, 45, 20, 0.10);
+  --shadow-2: 0 12px 40px rgba(60, 45, 20, 0.16);
+
+  color-scheme: light;
 }

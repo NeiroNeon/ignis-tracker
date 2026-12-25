@@ -2,7 +2,7 @@
  * Service Worker — офлайн-кеш оболочки.
  * Стратегия: shell — cache-first, данные не кэшируются (всё в localStorage).
  */
-const CACHE = 'ignis-v4.0.0';
+const CACHE = 'ignis-v4.1.0';
 const SHELL = [
   './',
   './index.html',

@@ -90,6 +90,7 @@ export class Storage {
         })),
       });
     }
+    const theme = data.theme === 'light' || data.theme === 'dark' ? data.theme : null;
     if (data.skills && typeof data.skills === 'object') {
       for (const [id, st] of Object.entries(data.skills)) {
         if (!st || typeof st !== 'object') continue;
@@ -113,6 +114,7 @@ export class Storage {
       version: 4,
       professions: profs,
       skills,
+      theme,
       createdAt: Number(data.createdAt) || Date.now(),
       updatedAt: Date.now(),
     };
