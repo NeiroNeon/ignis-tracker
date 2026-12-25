@@ -593,6 +593,79 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   padding: 4px 6px;
 }
 
+/* --- Статистика (ROADMAP #13) --- */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+}
+.stat-tile b { font-size: 19px; font-weight: 700; }
+.stat-tile b.em { color: var(--accent); }
+.stat-tile span { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+.stat-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 14px 0 8px;
+}
+.spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 64px;
+  padding: 6px 8px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+}
+.spark-col {
+  flex: 1;
+  min-height: 3px;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--accent-grad);
+  opacity: 0.9;
+}
+.spark-col.zero { background: var(--bg-4); }
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.hm-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--bg-2);
+  border: 1px solid transparent;
+}
+.hm-cell.blank { background: transparent; border: none; }
+.hm-cell.hl1 { background: rgba(245, 165, 36, 0.3); }
+.hm-cell.hl2 { background: rgba(245, 165, 36, 0.6); }
+.hm-cell.hl3 { background: var(--accent); box-shadow: 0 0 6px rgba(245, 165, 36, 0.5); }
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.heat-legend .hl { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.heat-legend .hl0 { background: var(--bg-2); }
+.heat-legend span { margin: 0 3px; }
+
 /* --- Баннер установки PWA --- */
 .install-bar {
   position: fixed;

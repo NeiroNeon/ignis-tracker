@@ -177,6 +177,63 @@ function renderSkills() {
   updateRings();
 }
 
+/* ================= Уведомления о готовности КД (ROADMAP #8) ================= */
+
+function notifEnabled() { return state.notify === true; }
+
+function updateNotifyBtn() {
+  const lbl = $('btnNotifyLabel');
+  if (!lbl) return;
+  if (!('Notification' in window)) { lbl.textContent = 'Уведомления: не поддерживаются'; return; }
+  const p = Notification.permission;
+  lbl.textContent = notifEnabled() && p === 'granted'
+    ? 'Уведомления: вкл ✓'
+    : 'Уведомления: выкл';
+}
+
+async function toggleNotify() {
+  if (!('Notification' in window)) { toast('Браузер не поддерживает уведомления'); return; }
+  if (notifEnabled()) {
+    state.notify = false;
+    storage.save(state);
+    updateNotifyBtn();
+    toast('Уведомления выключены');
+    return;
+  }
+  let p = Notification.permission;
+  if (p === 'default') {
+    try { p = await Notification.requestPermission(); } catch { p = 'denied'; }
+  }
+  if (p !== 'granted') {
+    toast(p === 'denied' ? 'Разреши уведомления в настройках сайта' : 'Уведомления не разрешены');
+    updateNotifyBtn();
+    return;
+  }
+  state.notify = true;
+  storage.save(state);
+  updateNotifyBtn();
+  toast('Уведомления включены — сообщим, когда КД готов');
+  // Пробный сигнал, что всё работает
+  try { new Notification('Трекер Игниса 🔥', { body: 'Уведомления о готовности КД включены', icon: './icons/icon-192.png' }); } catch {}
+}
+
+$('btnNotify').addEventListener('click', toggleNotify);
+
+/** Системное уведомление о готовности навыка (только если вкладка скрыта) */
+function notifyReady(skillName, profName) {
+  if (!notifEnabled() || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (document.visibilityState === 'visible') return; // на экране — достаточно тоста
+  try {
+    const n = new Notification(`«${skillName}» готов к продаже 🔥`, {
+      body: `Профессия: ${profName}. Открой трекер, чтобы записать продажу.`,
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      tag: `ignis-ready-${skillName}`,
+    });
+    n.onclick = () => { try { window.focus(); } catch {} n.close(); };
+  } catch { /* некоторые платформы требуют showNotification через SW */ }
+}
+
 /* ================= Таймер КД ================= */
 
 function startTimer() {
@@ -238,11 +295,16 @@ function tick(force = false) {
       chime();
       buzz([90, 60, 90]);
       const readyIds = becameReady.map((x) => x.split(':')[0]);
-      const first = state.professions.flatMap((p) =>
-        p.skills.map((s) => ({ p, s }))).find(({ s }) => readyIds.includes(s.id));
+      const all = state.professions.flatMap((p) =>
+        p.skills.map((s) => ({ p, s })));
+      const first = all.find(({ s }) => readyIds.includes(s.id));
       if (first) {
         const more = becameReady.length > 1 ? ` и ещё ${becameReady.length - 1}` : '';
         toast(`«${first.s.name}» готов к продаже${more}`, { duration: 5000 });
+      }
+      // Системные уведомления — по каждому готовому навыку
+      for (const { p, s } of all) {
+        if (readyIds.includes(s.id)) notifyReady(s.name, p.name);
       }
     }
   }
@@ -613,6 +675,60 @@ function renderAnalytics() {
       <div class="bar-val">${fmtMoney(r.income)} ${CONFIG.currency}</div>`;
     box.appendChild(el);
   });
+
+  renderStats30();
+}
+
+/* --- Статистика: плитки, спарклайн 30 дней, heatmap --- */
+
+function renderStats30() {
+  const DAYS = 30;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = []; // [{k, ts, count, sum}] последние 30 дней, старый → новый
+  for (let i = DAYS - 1; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * 86400000);
+    const k = dayKey(d.getTime());
+    const e = allSales().get(k);
+    days.push({ k, ts: d.getTime(), count: e?.count || 0, sum: e?.sum || 0 });
+  }
+
+  // Плитки
+  const totalSales = days.reduce((a, d) => a + d.count, 0);
+  const totalSum = days.reduce((a, d) => a + d.sum, 0);
+  const best = days.reduce((a, d) => (d.sum > (a?.sum || 0) ? d : a), null);
+  const activeDays = days.filter((d) => d.count > 0).length;
+  $('statTiles').innerHTML = `
+    <div class="stat-tile"><b>${totalSales}</b><span>продаж</span></div>
+    <div class="stat-tile"><b class="em">${fmtMoney(totalSum)}</b><span>доход ${CONFIG.currency}</span></div>
+    <div class="stat-tile"><b>${activeDays}</b><span>активных дней</span></div>
+    <div class="stat-tile"><b>${best && best.count ? fmtMoney(best.sum) : '—'}</b><span>лучший день</span></div>`;
+
+  // Спарклайн: продажи по дням
+  const spark = $('sparkSales');
+  const maxC = Math.max(1, ...days.map((d) => d.count));
+  spark.innerHTML = days.map((d) =>
+    `<div class="spark-col${d.count ? '' : ' zero'}" style="height:${Math.round((d.count / maxC) * 100)}%" title="${d.k}: ${d.count} продаж"></div>`
+  ).join('');
+
+  // Heatmap: 5 недель (столбцы) × 7 дней (строки), пн сверху
+  const hm = $('heatmap');
+  hm.innerHTML = '';
+  const start = new Date(days[0].ts);
+  const shift = (start.getDay() + 6) % 7; // пн = 0
+  const maxHeat = Math.max(1, ...days.map((d) => d.count));
+  for (let i = 0; i < shift; i++) {
+    const b = document.createElement('div');
+    b.className = 'hm-cell blank';
+    hm.appendChild(b);
+  }
+  days.forEach((d) => {
+    const lvl = d.count === 0 ? 0 : d.count / maxHeat < 0.34 ? 1 : d.count / maxHeat < 0.67 ? 2 : 3;
+    const cell = document.createElement('div');
+    cell.className = `hm-cell hl${lvl}`;
+    cell.title = `${d.k}: ${d.count} продаж · ${fmtMoney(d.sum)} ${CONFIG.currency}`;
+    hm.appendChild(cell);
+  });
 }
 
 /* ================= Шаринг карточки (PNG) ================= */
@@ -803,6 +919,7 @@ buildPickers();
 buildSkillPicker();
 storage.save(state);
 applyTheme(state.theme || currentTheme());
+updateNotifyBtn();
 startTimer();
 setView('dashboard');
 

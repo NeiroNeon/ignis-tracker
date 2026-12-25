@@ -38,6 +38,7 @@ export class Storage {
         skills,
       }],
       skills: Object.fromEntries(skills.map((s) => [s.id, { readyAt: null, sales: [] }])),
+      notify: false,
       createdAt: now,
       updatedAt: now,
     };
@@ -45,7 +46,7 @@ export class Storage {
 
   blankState() {
     const now = Date.now();
-    return { version: 4, professions: [], skills: {}, createdAt: now, updatedAt: now };
+    return { version: 4, professions: [], skills: {}, notify: false, createdAt: now, updatedAt: now };
   }
 
   load() {
@@ -115,6 +116,7 @@ export class Storage {
       professions: profs,
       skills,
       theme,
+      notify: data.notify === true,
       createdAt: Number(data.createdAt) || Date.now(),
       updatedAt: Date.now(),
     };
