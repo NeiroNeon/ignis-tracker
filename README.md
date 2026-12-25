@@ -1,8 +1,55 @@
+<div align="center">
+
 # 🔥 Трекер Игниса
 
-Профессии, навыки и продажи с таймерами отката (КД). Тёмный премиум PWA с выразительным моушен-дизайном.
+**Профессии, навыки и продажи с таймерами отката (КД).**
+Тёмный премиум PWA с выразительным моушен-дизайном.
 
-**Версия:** 4.0.0 · **Стек:** чистый HTML/CSS/JS, без зависимостей и сборщиков.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-ignis--tracker-f5a524?style=for-the-badge&logo=github&logoColor=white)](https://neironeon.github.io/ignis-tracker/)
+[![Version](https://img.shields.io/badge/version-4.0.0-ff7a18?style=for-the-badge)](https://github.com/NeiroNeon/ignis-tracker/releases)
+[![PWA](https://img.shields.io/badge/PWA-ready-34d399?style=for-the-badge&logo=pwa&logoColor=white)](#-запуск)
+[![License MIT](https://img.shields.io/badge/license-MIT-60a5fa?style=for-the-badge)](LICENSE)
+
+**Стек:** чистый HTML/CSS/JS — без зависимостей и сборщиков.
+
+</div>
+
+---
+
+## 📞 Контакты и сообщества
+
+<table>
+<tr>
+<td width="33%" align="center">
+<a href="https://t.me/IgnisTracker">
+<img src="https://img.shields.io/badge/Канал-IgnisTracker-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram-канал"/><br>
+<sub>Новости, апдейты, советы</sub>
+</a>
+</td>
+<td width="33%" align="center">
+<a href="https://t.me/UrsaLoom">
+<img src="https://img.shields.io/badge/Личка-%40UrsaLoom-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram личка"/><br>
+<sub>Вопросы и предложения</sub>
+</a>
+</td>
+<td width="33%" align="center">
+<img src="https://img.shields.io/badge/Discord-snouhydrogen-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"/><br>
+<sub>Пиши в ЛС: <b>snouhydrogen</b></sub>
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+[![Telegram](https://custom-icon-badges.demolab.com/badge/Telegram-канал_и_личка-2CA5E0?style=flat-square&logo=telegram&logoColor=white)](https://t.me/IgnisTracker)
+[![Discord](https://img.shields.io/discord/0?style=flat-square&label=Discord&color=5865F2&labelColor=1d1d29)](https://discord.com/users/snouhydrogen)
+[![GitHub](https://img.shields.io/badge/GitHub-NeiroNeon-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/NeiroNeon)
+[![Stars](https://img.shields.io/github/stars/NeiroNeon/ignis-tracker?style=flat-square&color=f5a524&labelColor=1d1d29)](https://github.com/NeiroNeon/ignis-tracker/stargazers)
+[![Issues](https://img.shields.io/github/issues/NeiroNeon/ignis-tracker?style=flat-square&color=ff7a18&labelColor=1d1d29)](https://github.com/NeiroNeon/ignis-tracker/issues)
+
+</div>
+
+---
 
 ## Возможности
 
@@ -57,6 +104,26 @@ sw.js           service worker
 
 Правила разработки — [RULES.md](RULES.md), аудит — [AUDIT.md](AUDIT.md).
 
+## 🌐 Live-версия
+
+Приложение публикуется через **GitHub Pages** при каждом пуше в `main`:
+
+**https://neironeon.github.io/ignis-tracker/**
+
+Данные хранятся в localStorage браузера — каждая установка независима.
+
+## 🤝 Вклад в проект
+
+1. Форкни репозиторий или открой [Issue](https://github.com/NeiroNeon/ignis-tracker/issues)
+2. Прочитай [RULES.md](RULES.md) — дизайн и код-стиль
+3. Пул-реквест с описанием изменения
+
+Нашёл баг или есть идея? Пиши в [Telegram-канал](https://t.me/IgnisTracker) или личку [@UrsaLoom](https://t.me/UrsaLoom), в Discord — **snouhydrogen**.
+
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
+
+<div align="center">
+<sub>Сделано с 🔥 — NeiroNeon · 2026</sub>
+</div>
