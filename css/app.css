@@ -973,3 +973,21 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   to {
     transform: translateY(115vh) translateX(var(--drift, 0px)) rotate(var(--spin, 360deg));
   }
+
+/* ================= Отключение системного выделения ================= */
+
+* {
+  -webkit-user-select: none; /* Safari */
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* IE/Edge */
+  user-select: none; /* Стандарт */
+  -webkit-tap-highlight-color: transparent; /* Убирает голубоватое выделение при тапе на iOS */
+}
+
+/* Разрешаем выделение только для полей ввода */
+input, textarea, [contenteditable] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
