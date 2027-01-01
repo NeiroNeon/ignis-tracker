@@ -1320,17 +1320,17 @@ function initSnow() {
   if (!svg) return;
   
   const NS = 'http://www.w3.org/2000/svg';
-  const COUNT = 30;
+  const COUNT = 15; // Уменьшено с 30 до 15 для производительности
   const vw = window.innerWidth;
   
   for (let i = 0; i < COUNT; i++) {
-    const size = 5 + Math.random() * 14;
+    const size = 6 + Math.random() * 10; // Меньше разброс размеров: 6-16px
     const x = Math.random() * vw;
-    const duration = 15 + Math.random() * 20; // Замедлено: 15-35 сек вместо 7-20
+    const duration = 20 + Math.random() * 15; // Ещё медленнее: 20-35 сек
     const delay = -Math.random() * duration;
-    const drift = (Math.random() - 0.5) * 180; // Меньше снос: ±90px вместо ±110px
-    const spin = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360); // Меньше вращение: 180-540° вместо 180-720°
-    const opacity = 0.25 + Math.random() * 0.45; // Прозрачнее: 0.25-0.7 вместо 0.35-1.0
+    const drift = (Math.random() - 0.5) * 120; // Ещё меньше снос: ±60px
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 180); // Минимальное вращение: 90-270°
+    const opacity = 0.2 + Math.random() * 0.4; // Ещё прозрачнее: 0.2-0.6
     
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'snowflake');
