@@ -1368,9 +1368,13 @@ $('btnClear').addEventListener('click', () => {
 
 /* ================= Навигация: события ================= */
 
+const go = function() {
+  setView(this.dataset.tab);
+};
+
 document.querySelectorAll('.nav-item').forEach((item) => {
   item.addEventListener('click', go);
-  item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go.call(this); } });
 });
 
 $('btnBack').addEventListener('click', () => setView('dashboard'));
