@@ -1308,6 +1308,72 @@ $('fileInput').addEventListener('change', (e) => {
   reader.readAsText(file);
 });
 
+/* ================= Снежинки ================= */
+
+let snowEnabled = false;
+let snowInitialized = false;
+
+function initSnow() {
+  if (snowInitialized) return;
+  
+  const svg = document.getElementById('snow-layer');
+  if (!svg) return;
+  
+  const NS = 'http://www.w3.org/2000/svg';
+  const COUNT = 30;
+  const vw = window.innerWidth;
+  
+  for (let i = 0; i < COUNT; i++) {
+    const size = 5 + Math.random() * 14;
+    const x = Math.random() * vw;
+    const duration = 7 + Math.random() * 13;
+    const delay = -Math.random() * duration;
+    const drift = (Math.random() - 0.5) * 220;
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 540);
+    const opacity = 0.35 + Math.random() * 0.65;
+    
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'snowflake');
+    g.style.setProperty('--drift', drift.toFixed(1) + 'px');
+    g.style.setProperty('--spin', spin.toFixed(0) + 'deg');
+    g.style.animationDuration = duration.toFixed(2) + 's';
+    g.style.animationDelay = delay.toFixed(2) + 's';
+    
+    const use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#snowflake-shape');
+    use.setAttribute('x', x.toFixed(1));
+    use.setAttribute('y', '0');
+    use.setAttribute('width', size.toFixed(1));
+    use.setAttribute('height', size.toFixed(1));
+    use.setAttribute('opacity', opacity.toFixed(2));
+    
+    g.appendChild(use);
+    svg.appendChild(g);
+  }
+  
+  snowInitialized = true;
+}
+
+function toggleSnow() {
+  const svg = document.getElementById('snow-layer');
+  const label = document.getElementById('btnSnowLabel');
+  
+  snowEnabled = !snowEnabled;
+  
+  if (snowEnabled) {
+    initSnow();
+    svg.style.display = 'block';
+    if (label) label.textContent = 'Снежинки: вкл';
+    toast('Снежинки включены ❄');
+  } else {
+    svg.style.display = 'none';
+    if (label) label.textContent = 'Снежинки: выкл';
+    toast('Снежинки выключены');
+  }
+}
+
+$('btnSnow').addEventListener('click', toggleSnow);
+
 $('btnClear').addEventListener('click', () => {
   confirmSheet('Удалить все данные безвозвратно?', () => {
     state = storage.blankState();
