@@ -4,36 +4,12 @@
  */
 
 const SOUNDS = {
-  // Успешные действия
-  sale: { type: 'success', freq: 800, duration: 0.15, pattern: 'ding' },
-  addProf: { type: 'success', freq: 600, duration: 0.12, pattern: 'pop' },
-  addSkill: { type: 'success', freq: 700, duration: 0.1, pattern: 'click' },
-  save: { type: 'success', freq: 900, duration: 0.12, pattern: 'ding' },
-  export: { type: 'whoosh', duration: 0.3 },
-  
-  // Неудачные действия
-  delete: { type: 'error', freq: 200, duration: 0.2, pattern: 'boom' },
-  error: { type: 'error', freq: 300, duration: 0.15, pattern: 'buzz' },
-  
-  // Навигация
-  tabSwitch: { type: 'whoosh', duration: 0.15 },
-  modalOpen: { type: 'whoosh', duration: 0.2 },
-  modalClose: { type: 'whoosh', duration: 0.15 },
-  themeSwitch: { type: 'magic', duration: 0.3 },
-  
-  // Таймеры и КД
-  ready: { type: 'victory', freq: 1000, duration: 0.4, pattern: 'fanfare' },
-  notify: { type: 'bell', freq: 1200, duration: 0.2 },
-  
-  // Системные
-  soundToggle: { type: 'click', freq: 500, duration: 0.05 },
-  snowToggle: { type: 'magic', duration: 0.4 },
-  install: { type: 'success', freq: 850, duration: 0.2 },
-  refresh: { type: 'whoosh', duration: 0.25 },
-  
-  // Интерактив
-  tap: { type: 'click', freq: 400, duration: 0.03 },
-  swipe: { type: 'whoosh', duration: 0.1 },
+  // 5 основных звуков
+  sale: { type: 'success', freq: 800, duration: 0.15 },        // Продажа навыка — дзинь
+  ready: { type: 'victory', freq: 1000, duration: 0.4 },       // Навык готов — фанфары
+  error: { type: 'error', freq: 300, duration: 0.15 },         // Ошибка — буу
+  tabSwitch: { type: 'whoosh', duration: 0.15 },               // Смена вкладки — свист
+  snowToggle: { type: 'magic', duration: 0.4 },                // Снежинки — магия
 };
 
 let audioContext = null;

@@ -1386,7 +1386,6 @@ $('btnClear').addEventListener('click', () => {
     storage.save(state);
     activeProfId = null;
     setView('dashboard');
-    playSound('delete');
     toast('Все данные удалены');
   });
 });
