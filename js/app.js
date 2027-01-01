@@ -50,6 +50,10 @@ $('btnReload').addEventListener('click', async () => {
   location.reload(true);
 });
 
+$('btnShareAll').addEventListener('click', () => {
+  shareAllProfessions();
+});
+
 /* ================= Навигация ================= */
 
 function setView(next, profId = null) {
@@ -1099,6 +1103,144 @@ async function shareProfCard(p) {
     } catch { /* пользователь отменил — не считаем ошибкой */ }
     download(file.name, blob, 'image/png');
     toast('Карточка сохранена как PNG');
+  }, 'image/png');
+}
+
+/** Рендер всех профессий в одну карточку */
+async function shareAllProfessions() {
+  if (!state.professions.length) {
+    toast('Нет профессий для шаринга');
+    return;
+  }
+  
+  const W = 1080, H = 560 + (state.professions.length - 1) * 200, S = 2;
+  const cv = document.createElement('canvas');
+  cv.width = W * S; cv.height = H * S;
+  const ctx = cv.getContext('2d');
+  ctx.scale(S, S);
+
+  // Фон
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#12101a');
+  bg.addColorStop(1, '#0a0a0f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  
+  const glow = ctx.createRadialGradient(W * 0.85, -80, 40, W * 0.85, -80, 620);
+  glow.addColorStop(0, 'rgba(255,122,24,0.28)');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Заголовок
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f4f2ee';
+  ctx.font = '700 52px Unbounded, Inter, sans-serif';
+  ctx.fillText('Мои профессии', W / 2, 120);
+  ctx.fillStyle = '#a8a5b0';
+  ctx.font = '400 28px Inter, sans-serif';
+  ctx.fillText(`${state.professions.length} ${state.professions.length === 1 ? 'профессия' : state.professions.length < 5 ? 'профессии' : 'профессий'}`, W / 2, 165);
+
+  // Карточки профессий
+  let yOffset = 220;
+  for (const p of state.professions) {
+    const cardH = 160;
+    
+    // Рамка карточки
+    roundRect(ctx, 96, yOffset, W - 192, cardH, 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Иконка профессии
+    const ix = 120, iy = yOffset + 20, is = 80;
+    roundRect(ctx, ix, iy, is, is, 20);
+    ctx.fillStyle = p.color + '26';
+    ctx.fill();
+    ctx.strokeStyle = p.color + '55';
+    ctx.stroke();
+    
+    // SVG иконка
+    const iconSvg = PROF_ICONS[p.icon] || PROF_ICONS.anvil;
+    const coloredSvg = iconSvg.replace(/currentColor/g, p.color);
+    const img = new Image();
+    const svgBlob = new Blob([coloredSvg], { type: 'image/svg+xml' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    
+    await new Promise((resolve) => {
+      img.onload = () => {
+        ctx.save();
+        ctx.translate(ix + is / 2, iy + is / 2);
+        const iconSize = is * 0.6;
+        ctx.drawImage(img, -iconSize / 2, -iconSize / 2, iconSize, iconSize);
+        ctx.restore();
+        URL.revokeObjectURL(svgUrl);
+        resolve();
+      };
+      img.onerror = () => {
+        ctx.fillStyle = p.color;
+        ctx.font = '700 40px Unbounded, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((p.name || '?').trim().charAt(0).toUpperCase(), ix + is / 2, iy + is / 2 + 2);
+        URL.revokeObjectURL(svgUrl);
+        resolve();
+      };
+      img.src = svgUrl;
+    });
+
+    // Название и описание
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f4f2ee';
+    ctx.font = '600 36px Unbounded, Inter, sans-serif';
+    ctx.fillText(p.name.slice(0, 20), ix + is + 24, iy + 32);
+    if (p.desc) {
+      ctx.fillStyle = '#a8a5b0';
+      ctx.font = '400 22px Inter, sans-serif';
+      ctx.fillText(p.desc.slice(0, 40), ix + is + 24, iy + 65);
+    }
+
+    // Статистика
+    const ready = p.skills.filter(isReady).length;
+    const stats = [
+      { v: String(ready), l: 'готово', c: '#34d399' },
+      { v: String(p.skills.length - ready), l: 'на КД', c: '#f4f2ee' },
+    ];
+    const statX = W - 320;
+    stats.forEach((st, i) => {
+      const sx = statX + i * 120;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = st.c;
+      ctx.font = '700 36px Inter, sans-serif';
+      ctx.fillText(st.v, sx, iy + 35);
+      ctx.fillStyle = '#6b6875';
+      ctx.font = '600 16px Inter, sans-serif';
+      ctx.fillText(st.l.toUpperCase(), sx, iy + 60);
+    });
+
+    yOffset += cardH + 40;
+  }
+
+  // Подвал
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6b6875';
+  ctx.font = '500 22px Inter, sans-serif';
+  ctx.fillText('🔥 Трекер Игниса · neironeon.github.io/ignis-tracker', W / 2, H - 60);
+
+  // Отдача
+  cv.toBlob(async (blob) => {
+    if (!blob) { toast('Не удалось создать изображение'); return; }
+    const file = new File([blob], 'ignis-all-professions.png', { type: 'image/png' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Мои профессии', text: `Мои профессии (${state.professions.length}) — Трекер Игниса` });
+        return;
+      }
+    } catch { /* пользователь отменил */ }
+    download(file.name, blob, 'image/png');
+    toast('Все профессии сохранены как PNG');
   }, 'image/png');
 }
 
