@@ -1374,7 +1374,7 @@ const go = function() {
 
 document.querySelectorAll('.nav-item').forEach((item) => {
   item.addEventListener('click', go);
-  item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go.call(this); } });
+  item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go.call(item); } });
 });
 
 $('btnBack').addEventListener('click', () => setView('dashboard'));
