@@ -1037,10 +1037,24 @@ async function shareProfCard(p) {
     const cx = 96 + colW * i + colW / 2;
     ctx.textAlign = 'center';
     ctx.fillStyle = st.c;
-    ctx.font = '700 52px Inter, sans-serif';
+    // Подгоняем размер шрифта, чтобы значение не вылезало за колонку
+    let size = 52;
+    ctx.font = `700 ${size}px Inter, sans-serif`;
+    const maxW = colW - 16;
+    let w = ctx.measureText(st.v).width;
+    if (w > maxW) {
+      size = Math.max(26, Math.floor(size * maxW / w));
+      ctx.font = `700 ${size}px Inter, sans-serif`;
+    }
     ctx.fillText(st.v, cx, H - 220);
     ctx.fillStyle = '#6b6875';
-    ctx.font = '600 20px Inter, sans-serif';
+    let lSize = 20;
+    ctx.font = `600 ${lSize}px Inter, sans-serif`;
+    const lw = ctx.measureText(st.l.toUpperCase()).width;
+    if (lw > maxW) {
+      lSize = Math.max(14, Math.floor(lSize * maxW / lw));
+      ctx.font = `600 ${lSize}px Inter, sans-serif`;
+    }
     ctx.fillText(st.l.toUpperCase(), cx, H - 172);
   });
 
