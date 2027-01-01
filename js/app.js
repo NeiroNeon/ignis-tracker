@@ -6,6 +6,7 @@ import { CONFIG, PALETTE, PROF_ICONS, SKILL_ICONS, SKILL_COLORS } from './config
 import { esc, escAttr, safeId, genId, fmtMs, fmtMoney, fmtPrice, fmtDate, fmtTime, dayKey, download } from './utils.js';
 import { Storage } from './storage.js';
 import { countUp, cascade, ripple, pulse, toast, chime, buzz } from './motion.js';
+import { playSound, initAudio } from './sounds.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -70,6 +71,7 @@ function setView(next, profId = null) {
     : CONFIG.name;
   $('fab').classList.toggle('hidden', !['dashboard', 'profession'].includes(next));
   $('contentRoot').scrollTop = 0;
+  playSound('tabSwitch');
   render();
 }
 
@@ -619,8 +621,10 @@ $('saleSave').addEventListener('click', () => {
   st.sales.push({ at: Date.now(), sum, note });
   if (isReady(skill)) {
     st.readyAt = Date.now() + prof.cdHours * 3600 * 1000;
+    playSound('sale');
     toast(`Продажа за ${fmtMoney(sum)} ${CONFIG.currency} — КД запущен на ${prof.cdHours} ч.`);
   } else {
+    playSound('sale');
     toast('Продажа записана');
   }
   storage.save(state);
@@ -1364,10 +1368,12 @@ function toggleSnow() {
     initSnow();
     svg.style.display = 'block';
     if (label) label.textContent = 'Снежинки: вкл';
+    playSound('snowToggle');
     toast('Снежинки включены ❄');
   } else {
     svg.style.display = 'none';
     if (label) label.textContent = 'Снежинки: выкл';
+    playSound('snowToggle');
     toast('Снежинки выключены');
   }
 }
@@ -1380,6 +1386,7 @@ $('btnClear').addEventListener('click', () => {
     storage.save(state);
     activeProfId = null;
     setView('dashboard');
+    playSound('delete');
     toast('Все данные удалены');
   });
 });
@@ -1476,3 +1483,18 @@ if ('serviceWorker' in navigator) {
     } else openProfSheet();
   } else if (action === 'export') $('btnExport').click();
 })();
+
+/* ================= Инициализация аудио ================= */
+
+// Инициализируем аудио-контекст при первом взаимодействии
+let audioInitialized = false;
+function initAudioOnInteraction() {
+  if (audioInitialized) return;
+  initAudio();
+  audioInitialized = true;
+  document.removeEventListener('click', initAudioOnInteraction);
+  document.removeEventListener('touchstart', initAudioOnInteraction);
+}
+
+document.addEventListener('click', initAudioOnInteraction);
+document.addEventListener('touchstart', initAudioOnInteraction);
