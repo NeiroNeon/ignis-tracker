@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Предпросмотр снежинок</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #12101a 0%, #0a0a0f 100%);
+      color: #f4f2ee;
+      font-family: Inter, system-ui, sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      color: #ff7a18;
+      text-align: center;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      background: #ff7a18;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    button:hover { background: #e56a15; }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    button.secondary:hover {
+      background: rgba(255,255,255,0.15);
+    }
+    
+    .demo-content {
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    
+    .demo-content h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      color: #f4f2ee;
+    }
+    
+    .demo-content p {
+      color: #a8a5b0;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    
+    .demo-button {
+      background: #ff7a18;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    /* Слой снежинок */
+    #snowCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <h1>❄ Предпросмотр снежинок</h1>
+  
+  <div class="controls">
+    <button onclick="toggleSnow()">Включить/Выключить</button>
+    <button class="secondary" onclick="setIntensity('low')">Мало (30)</button>
+    <button class="secondary" onclick="setIntensity('medium')">Средне (60)</button>
+    <button class="secondary" onclick="setIntensity('high')">Много (100)</button>
+  </div>
+  
+  <div class="demo-content">
+    <h2>Демо-контент</h2>
+    <p>Это пример контента под снежинками. Кнопки и текст должны оставаться кликабельными, несмотря на анимацию поверх.</p>
+    <button class="demo-button" onclick="alert('Кнопка работает!')">Тестовая кнопка</button>
+  </div>
+
+  <canvas id="snowCanvas"></canvas>
+
+  <script>
+    let snowEnabled = false;
+    let snowflakes = [];
+    let animationId = null;
+    let intensity = 60; // по умолчанию
+    
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    
+    // SVG снежинки (разные формы)
+    const snowflakeSVGs = [
+      // Простая шестиконечная
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
+      </svg>`,
+      // Ветвистая
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M12 2v20M12 6l-3-3M12 6l3-3M12 18l-3 3M12 18l3 3"/>
+        <path d="M2 12h20M6 12l-3-3M6 12l-3 3M18 12l3-3M18 12l3 3"/>
+      </svg>`,
+      // Круглая с лучами
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <line x1="12" y1="2" x2="12" y2="6"/>
+        <line x1="12" y1="18" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="6" y2="12"/>
+        <line x1="18" y1="12" x2="22" y2="12"/>
+      </svg>`,
+    ];
+    
+    class Snowflake {
+      constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height; // начинаем с разных высот
+      }
+      
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -10;
+        this.size = Math.random() * 4 + 2; // 2-6px
+        this.speed = Math.random() * 1 + 0.5; // 0.5-1.5 px/frame
+        this.wind = Math.random() * 0.4 - 0.2; // лёгкий ветер
+        this.opacity = Math.random() * 0.5 + 0.3; // 0.3-0.8
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = Math.random() * 2 - 1;
+        this.svgIndex = Math.floor(Math.random() * snowflakeSVGs.length);
+        this.svg = snowflakeSVGs[this.svgIndex];
+        this.imgLoaded = false;
+        
+        // Создаём изображение из SVG
+        const blob = new Blob([this.svg], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        this.img = new Image();
+        this.img.onload = () => {
+          this.imgLoaded = true;
+          URL.revokeObjectURL(url);
+        };
+        this.img.onerror = () => {
+          this.imgLoaded = false;
+          URL.revokeObjectURL(url);
+        };
+        this.img.src = url;
+      }
+      
+      update() {
+        this.y += this.speed;
+        this.x += this.wind;
+        this.rotation += this.rotationSpeed;
+        
+        // Если упала за экран — сбрасываем наверх
+        if (this.y > canvas.height + 10) {
+          this.reset();
+        }
+        // Если улетела за бока — возвращаем
+        if (this.x > canvas.width + 10) this.x = -10;
+        if (this.x < -10) this.x = canvas.width + 10;
+      }
+      
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+        ctx.translate(this.x, this.y);
+        ctx.rotate((this.rotation * Math.PI) / 180);
+        
+        // Рисуем SVG если загружен, иначе — круглая точка
+        if (this.imgLoaded && this.img.complete && this.img.naturalWidth > 0) {
+          ctx.drawImage(this.img, -this.size / 2, -this.size / 2, this.size, this.size);
+        } else {
+          // Fallback — круглая точка
+          ctx.fillStyle = 'white';
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        
+        ctx.restore();
+      }
+    }
+    
+    function initSnowflakes() {
+      snowflakes = [];
+      for (let i = 0; i < intensity; i++) {
+        snowflakes.push(new Snowflake());
+      }
+    }
+    
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      snowflakes.forEach(flake => {
+        flake.update();
+        flake.draw();
+      });
+      
+      if (snowEnabled) {
+        animationId = requestAnimationFrame(animate);
+      }
+    }
+    
+    function toggleSnow() {
+      snowEnabled = !snowEnabled;
+      
+      if (snowEnabled) {
+        initSnowflakes();
+        animate();
+      } else {
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    
+    function setIntensity(level) {
+      const levels = { low: 30, medium: 60, high: 100 };
+      intensity = levels[level] || 60;
+      
+      if (snowEnabled) {
+        initSnowflakes();
+      }
+    }
+    
+    // Проверяем prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      console.log('Пользователь просил меньше анимаций — снежинки отключены');
+    }
+  </script>
+</body>
+</html>
