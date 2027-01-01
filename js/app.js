@@ -71,7 +71,7 @@ function setView(next, profId = null) {
     : CONFIG.name;
   $('fab').classList.toggle('hidden', !['dashboard', 'profession'].includes(next));
   $('contentRoot').scrollTop = 0;
-  playSound('tabSwitch');
+  // звук убран
   render();
 }
 
@@ -132,9 +132,9 @@ function renderDashboard() {
       const chip = e.target.closest('[data-skill]');
       if (chip) {
         const skill = p.skills.find((s) => s.id === chip.dataset.skill);
-        if (skill) { if (soundEnabled()) playSound('sale'); openSaleSheet(p, skill); return; }
+        if (skill) { // звук убран openSaleSheet(p, skill); return; }
       }
-      if (soundEnabled()) playSound('tabSwitch');
+      // звук убран
       setView('profession', p.id);
     });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); openProfSheet(p); });
@@ -230,7 +230,7 @@ function renderSkills() {
         </svg>
         <div class="cd-ring-label" data-role="ring-label">${ready ? '✓' : ''}</div>
       </div>`;
-    el.addEventListener('click', () => { if (soundEnabled()) playSound('sale'); openSaleSheet(prof, skill); });
+    el.addEventListener('click', () => { // звук убран openSaleSheet(prof, skill); });
     el.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       openSkillMenu(prof, skill);
@@ -308,7 +308,7 @@ function toggleSound() {
   state.sound = !soundEnabled();
   storage.save(state);
   updateSoundBtn();
-  if (soundEnabled()) playSound('toggle');
+  if (soundEnabled()) playSound('tap');
   toast(soundEnabled() ? 'Звук включён' : 'Звук выключен');
 }
 
@@ -390,7 +390,7 @@ function tick(force = false) {
     const becameReady = snap.split('|').filter((x) => x.endsWith(':1'))
       .filter((x) => !prev.includes(x));
     if (becameReady.length) {
-      if (soundEnabled()) playSound('ready');
+      // звук убран
       buzz([90, 60, 90]);
       const readyIds = becameReady.map((x) => x.split(':')[0]);
       const all = state.professions.flatMap((p) =>
@@ -621,10 +621,10 @@ $('saleSave').addEventListener('click', () => {
   st.sales.push({ at: Date.now(), sum, note });
   if (isReady(skill)) {
     st.readyAt = Date.now() + prof.cdHours * 3600 * 1000;
-    playSound('sale');
+    // звук убран
     toast(`Продажа за ${fmtMoney(sum)} ${CONFIG.currency} — КД запущен на ${prof.cdHours} ч.`);
   } else {
-    playSound('sale');
+    // звук убран
     toast('Продажа записана');
   }
   storage.save(state);
@@ -1368,12 +1368,12 @@ function toggleSnow() {
     initSnow();
     svg.style.display = 'block';
     if (label) label.textContent = 'Снежинки: вкл';
-    playSound('snowToggle');
+    // звук убран
     toast('Снежинки включены ❄');
   } else {
     svg.style.display = 'none';
     if (label) label.textContent = 'Снежинки: выкл';
-    playSound('snowToggle');
+    // звук убран
     toast('Снежинки выключены');
   }
 }
@@ -1393,7 +1393,7 @@ $('btnClear').addEventListener('click', () => {
 /* ================= Навигация: события ================= */
 
 document.querySelectorAll('.nav-item').forEach((item) => {
-  const go = () => { if (soundEnabled()) playSound('tabSwitch'); setView(item.dataset.tab); };
+  const go = () => { // звук убран setView(item.dataset.tab); };
   item.addEventListener('click', go);
   item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
@@ -1497,3 +1497,12 @@ function initAudioOnInteraction() {
 
 document.addEventListener('click', initAudioOnInteraction);
 document.addEventListener('touchstart', initAudioOnInteraction);
+
+/* ================= Звук на все кнопки ================= */
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button, .btn, [role="button"]');
+  if (btn && soundEnabled()) {
+    playSound('tap');
+  }
+});

@@ -4,13 +4,8 @@
  */
 
 const SOUNDS = {
-  // 5 основных звуков + звук для переключения
-  sale: { type: 'success', freq: 800, duration: 0.15 },        // Продажа навыка — дзинь
-  ready: { type: 'victory', freq: 1000, duration: 0.4 },       // Навык готов — фанфары
-  error: { type: 'error', freq: 300, duration: 0.15 },         // Ошибка — буу
-  tabSwitch: { type: 'whoosh', duration: 0.15 },               // Смена вкладки — свист
-  snowToggle: { type: 'magic', duration: 0.4 },                // Снежинки — магия
-  toggle: { type: 'click', freq: 500, duration: 0.05 },        // Переключение — клик
+  // Только клик для тапов по кнопкам
+  tap: { type: 'click', freq: 500, duration: 0.05 },
 };
 
 let audioContext = null;
@@ -239,7 +234,7 @@ function generateClick(ctx, now, config) {
 /**
  * Воспроизвести звук по имени
  */
-export function playSound(name, volume = 0.35) {
+export function playSound(name, volume = 0.10) {
   if (!SOUNDS[name]) {
     console.warn(`Звук "${name}" не найден`);
     return;
