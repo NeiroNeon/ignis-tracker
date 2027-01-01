@@ -308,7 +308,7 @@ function toggleSound() {
   state.sound = !soundEnabled();
   storage.save(state);
   updateSoundBtn();
-  if (soundEnabled()) playSound('sale');
+  if (soundEnabled()) playSound('toggle');
   toast(soundEnabled() ? 'Звук включён' : 'Звук выключен');
 }
 

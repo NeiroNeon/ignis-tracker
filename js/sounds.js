@@ -4,12 +4,13 @@
  */
 
 const SOUNDS = {
-  // 5 основных звуков
+  // 5 основных звуков + звук для переключения
   sale: { type: 'success', freq: 800, duration: 0.15 },        // Продажа навыка — дзинь
   ready: { type: 'victory', freq: 1000, duration: 0.4 },       // Навык готов — фанфары
   error: { type: 'error', freq: 300, duration: 0.15 },         // Ошибка — буу
   tabSwitch: { type: 'whoosh', duration: 0.15 },               // Смена вкладки — свист
   snowToggle: { type: 'magic', duration: 0.4 },                // Снежинки — магия
+  toggle: { type: 'click', freq: 500, duration: 0.05 },        // Переключение — клик
 };
 
 let audioContext = null;
@@ -68,7 +69,8 @@ function generateSuccess(ctx, now, config) {
   osc.frequency.setValueAtTime(config.freq || 800, now);
   osc.frequency.exponentialRampToValueAtTime((config.freq || 800) * 1.5, now + 0.05);
   
-  gain.gain.setValueAtTime(0.3, now);
+  const vol = config.volume || 0.35;
+  gain.gain.setValueAtTime(vol, now);
   gain.gain.exponentialRampToValueAtTime(0.01, now + (config.duration || 0.15));
   
   osc.start(now);
@@ -89,7 +91,8 @@ function generateError(ctx, now, config) {
   osc.frequency.setValueAtTime(config.freq || 200, now);
   osc.frequency.exponentialRampToValueAtTime(100, now + (config.duration || 0.2));
   
-  gain.gain.setValueAtTime(0.2, now);
+  const vol = config.volume || 0.35;
+  gain.gain.setValueAtTime(vol, now);
   gain.gain.exponentialRampToValueAtTime(0.01, now + (config.duration || 0.2));
   
   osc.start(now);
@@ -119,7 +122,8 @@ function generateWhoosh(ctx, now, config) {
   filter.Q.setValueAtTime(1, now);
   
   const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.1, now);
+  const vol = config.volume || 0.35;
+  gain.gain.setValueAtTime(vol * 0.5, now); // Уменьшаем шум
   gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
   
   noise.connect(filter);
@@ -142,6 +146,8 @@ function generateVictory(ctx, now, config) {
     { freq: 1046.50, time: 0.3 },   // C6
   ];
   
+  const vol = config.volume || 0.35;
+  
   notes.forEach(note => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -152,7 +158,7 @@ function generateVictory(ctx, now, config) {
     osc.frequency.setValueAtTime(note.freq, now + note.time);
     
     gain.gain.setValueAtTime(0, now + note.time);
-    gain.gain.linearRampToValueAtTime(0.2, now + note.time + 0.01);
+    gain.gain.linearRampToValueAtTime(vol, now + note.time + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.01, now + note.time + 0.15);
     
     osc.start(now + note.time);
@@ -173,7 +179,8 @@ function generateBell(ctx, now, config) {
   osc.type = 'sine';
   osc.frequency.setValueAtTime(config.freq || 1200, now);
   
-  gain.gain.setValueAtTime(0.3, now);
+  const vol = config.volume || 0.35;
+  gain.gain.setValueAtTime(vol, now);
   gain.gain.exponentialRampToValueAtTime(0.01, now + (config.duration || 0.2));
   
   osc.start(now);
@@ -186,6 +193,7 @@ function generateBell(ctx, now, config) {
 function generateMagic(ctx, now, config) {
   const duration = config.duration || 0.3;
   const baseFreq = 400;
+  const vol = config.volume || 0.35;
   
   // Генерируем несколько гармоник
   for (let i = 0; i < 3; i++) {
@@ -199,7 +207,7 @@ function generateMagic(ctx, now, config) {
     osc.frequency.setValueAtTime(baseFreq * (i + 1), now);
     osc.frequency.exponentialRampToValueAtTime(baseFreq * (i + 1) * 2, now + duration);
     
-    gain.gain.setValueAtTime(0.1 / (i + 1), now);
+    gain.gain.setValueAtTime(vol / (i + 1), now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
     
     osc.start(now);
@@ -220,7 +228,8 @@ function generateClick(ctx, now, config) {
   osc.type = 'square';
   osc.frequency.setValueAtTime(config.freq || 500, now);
   
-  gain.gain.setValueAtTime(0.1, now);
+  const vol = config.volume || 0.35;
+  gain.gain.setValueAtTime(vol * 0.5, now);
   gain.gain.exponentialRampToValueAtTime(0.01, now + (config.duration || 0.05));
   
   osc.start(now);
@@ -230,7 +239,7 @@ function generateClick(ctx, now, config) {
 /**
  * Воспроизвести звук по имени
  */
-export function playSound(name, volume = 1.0) {
+export function playSound(name, volume = 0.35) {
   if (!SOUNDS[name]) {
     console.warn(`Звук "${name}" не найден`);
     return;
@@ -245,6 +254,7 @@ export function playSound(name, volume = 1.0) {
     }
     
     const config = { ...SOUNDS[name] };
+    config.volume = volume; // Передаём громкость в генератор
     
     // Применяем громкость
     const originalGenerate = {
