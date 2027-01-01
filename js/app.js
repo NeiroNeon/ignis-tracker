@@ -1024,14 +1024,13 @@ async function shareProfCard(p) {
     ctx.fillText(p.desc.slice(0, 48), ix + is + 32, iy + 92);
   }
 
-  // Статистика: 4 колонки
+  // Статистика: 4 колонки (как на дашборде)
   const ready = p.skills.filter(isReady).length;
-  const sales = p.skills.reduce((a, s) => a + skillState(s.id).sales.length, 0);
   const stats = [
     { v: String(ready), l: 'готово', c: '#34d399' },
     { v: String(p.skills.length - ready), l: 'на КД', c: '#f4f2ee' },
-    { v: String(sales), l: 'продаж', c: '#f4f2ee' },
-    { v: fmtMoney(profIncome(p)), l: `доход ${CONFIG.currency}`, c: '#f5a524' },
+    { v: '≈ 2,5–10 кк', l: 'коллы', c: '#f4f2ee' },
+    { v: '≈ 25–50', l: 'осколки', c: '#f4f2ee' },
   ];
   const colW = (W - 192) / stats.length;
   stats.forEach((st, i) => {
