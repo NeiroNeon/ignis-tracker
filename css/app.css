@@ -215,8 +215,20 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
 .prof-icon svg { width: 27px; height: 27px; }
 .prof-name { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
 .prof-desc { font-size: 13px; color: var(--text-2); margin-top: 3px; }
-.prof-stats { display: flex; gap: 18px; margin-top: 14px; }
-.prof-stat { display: flex; flex-direction: column; gap: 2px; }
+.prof-stats {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.prof-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
 .prof-stat b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .prof-stat span { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
 .prof-stat .em { color: var(--accent); }
@@ -246,6 +258,7 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   scrollbar-width: none;
   min-width: 0;
   padding: 2px 0;
+  justify-content: center;
 }
 .cd-chips::-webkit-scrollbar { display: none; }
 .cd-chip {
@@ -922,4 +935,13 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
   @keyframes sheet-up-d { from { opacity: 0; transform: translateY(30px) scale(0.97); } }
   .toast { bottom: 28px; }
   .install-bar { bottom: 24px; }
+}
+
+/* Иконка кристалла (осколки) */
+.crystal-ic {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: middle;
+  color: var(--info);
 }

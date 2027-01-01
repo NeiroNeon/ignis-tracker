@@ -39,6 +39,33 @@ export function fmtMs(ms) {
   return `${m} м. ${s} с.`;
 }
 
+/** Игровая валюта: сумма в коллах → диапазон ценника «≈ 2,5–10 кк» или «≈ 25–50 🔹» */
+export function fmtPrice(v) {
+  const n = Number(v) || 0;
+  if (n <= 0) return '—';
+  const f = (x) => x.toFixed(1).replace('.', ',').replace(/([.,]0)$/, '');
+  if (n >= 1e6) return `≈ ${f(n / 1e6)} млн 🔹`;
+  if (n >= 1e5) return `≈ ${f(n / 1e3)} тыс кк`;
+  if (n >= 1e4) return `≈ ${f(n / 1e3)} кк`;
+  if (n >= 1000) return `≈ ${f(n / 1e3)} кк`;
+  // < 1000 коллов — осколки (1 осколок = 1000 коллов)
+  return `≈ ${Math.max(1, Math.round(n / 1000) || 1)} 🔹`;
+}
+
+/** Тестовые проверки fmtPrice (для отладки) */
+export function testFmtPrice() {
+  const tests = [
+    [7500, '≈ 7,5 кк'],
+    [3200, '≈ 3,2 кк'],
+    [42000, '≈ 42 кк'],
+    [150000, '≈ 150 тыс кк'],
+    [2500000, '≈ 2,5 млн 🔹'],
+    [500, '≈ 1 🔹'],
+    [0, '—'],
+  ];
+  return tests.map(([v, expected]) => ({ v, expected, got: fmtPrice(v), ok: fmtPrice(v) === expected }));
+}
+
 /** Деньги: 1234567 → «1,2 млн» */
 export function fmtMoney(v) {
   const n = Number(v) || 0;

@@ -10,6 +10,12 @@ export const CONFIG = {
   defaultCdHours: 168, // 7 дней
   splashMs: 1400,
   currency: '₲',
+  // Валюты Minecraft: колл (кк) и осколок (🔹). 1 осколок = 1000 коллов.
+  // Формат: { name, unit, perShard, lo, hi } — lo/hi в коллах (диапазон ценника).
+  shards: {
+    coll: { name: 'коллов', unit: 'кк', perShard: 0, lo: 2500, hi: 10000 },
+    shard: { name: 'осколков', unit: '🔹', perShard: 1000, lo: 25, hi: 50 },
+  },
   limits: { name: 40, desc: 120, note: 200 },
 };
 

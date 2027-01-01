@@ -3,7 +3,7 @@
  * Профессии → навыки → продажи с КД. Календарь, обзор, аналитика, экспорт/импорт.
  */
 import { CONFIG, PALETTE, PROF_ICONS, SKILL_ICONS, SKILL_COLORS } from './config.js';
-import { esc, escAttr, safeId, genId, fmtMs, fmtMoney, fmtDate, fmtTime, dayKey, download } from './utils.js';
+import { esc, escAttr, safeId, genId, fmtMs, fmtMoney, fmtPrice, fmtDate, fmtTime, dayKey, download } from './utils.js';
 import { Storage } from './storage.js';
 import { countUp, cascade, ripple, pulse, toast, chime, buzz } from './motion.js';
 
@@ -106,8 +106,8 @@ function renderDashboard() {
       <div class="prof-stats">
         <div class="prof-stat"><b class="ok">${ready}</b><span>готово</span></div>
         <div class="prof-stat"><b>${p.skills.length - ready}</b><span>на КД</span></div>
-        <div class="prof-stat"><b>${sales}</b><span>продаж</span></div>
-        <div class="prof-stat"><b class="em">${fmtMoney(income)}</b><span>доход ${CONFIG.currency}</span></div>
+        <div class="prof-stat"><b class="em">≈ 2,5–10 кк</b><span>коллы</span></div>
+        <div class="prof-stat"><b class="em">≈ 25–50 <svg class="crystal-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12l10 10 10-10z" transform="scale(1, 1.4) translate(0, -3.5)"/></svg></b><span>осколки</span></div>
       </div>
       ${renderCdStrip(p)}`;
     el.addEventListener('click', (e) => {
@@ -159,7 +159,7 @@ function renderCdStrip(p) {
     </button>`;
   };
   const chips = [...ready.map((s) => chip(s, true)), ...cooling.map((s) => chip(s, false))].join('');
-  const label = ready.length && !cooling.length ? 'Готово' : 'Навыки';
+  const label = 'Навыки';
   return `<div class="cd-strip"><span class="cd-strip-label">${label}</span><div class="cd-chips">${chips}</div></div>`;
 }
 
