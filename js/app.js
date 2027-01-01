@@ -1000,18 +1000,42 @@ async function shareProfCard(p) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Иконка профессии (цветной квадрат + первая буква)
+  // Иконка профессии (SVG из PROF_ICONS)
   const ix = 96, iy = 96, is = 120;
   roundRect(ctx, ix, iy, is, is, 28);
   ctx.fillStyle = p.color + '26';
   ctx.fill();
   ctx.strokeStyle = p.color + '55';
   ctx.stroke();
-  ctx.fillStyle = p.color;
-  ctx.font = '700 58px Unbounded, Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText((p.name || '?').trim().charAt(0).toUpperCase(), ix + is / 2, iy + is / 2 + 4);
+  
+  // Рендерим SVG иконку
+  const iconSvg = PROF_ICONS[p.icon] || PROF_ICONS.anvil;
+  const img = new Image();
+  const svgBlob = new Blob([iconSvg], { type: 'image/svg+xml' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+  
+  await new Promise((resolve) => {
+    img.onload = () => {
+      ctx.save();
+      ctx.translate(ix + is / 2, iy + is / 2);
+      const iconSize = is * 0.6;
+      ctx.drawImage(img, -iconSize / 2, -iconSize / 2, iconSize, iconSize);
+      ctx.restore();
+      URL.revokeObjectURL(svgUrl);
+      resolve();
+    };
+    img.onerror = () => {
+      // Fallback на первую букву если SVG не загрузился
+      ctx.fillStyle = p.color;
+      ctx.font = '700 58px Unbounded, Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((p.name || '?').trim().charAt(0).toUpperCase(), ix + is / 2, iy + is / 2 + 4);
+      URL.revokeObjectURL(svgUrl);
+      resolve();
+    };
+    img.src = svgUrl;
+  });
 
   // Название и описание
   ctx.textAlign = 'left';
@@ -1032,29 +1056,20 @@ async function shareProfCard(p) {
     { v: '2,5–10 кк', l: 'коллы', c: '#f4f2ee' },
     { v: '25–50', l: 'осколки', c: '#f4f2ee' },
   ];
-  const colW = (W - 192) / stats.length;
+  // Колонки с равными отступами по ширине карточки
+  const margin = 96;
+  const gap = 24;
+  const totalW = W - margin * 2;
+  const colW = (totalW - gap * (stats.length - 1)) / stats.length;
   stats.forEach((st, i) => {
-    const cx = 96 + colW * i + colW / 2;
+    const cx = margin + colW * i + gap * i + colW / 2;
     ctx.textAlign = 'center';
     ctx.fillStyle = st.c;
-    // Подгоняем размер шрифта, чтобы значение не вылезало за колонку
-    let size = 52;
-    ctx.font = `700 ${size}px Inter, sans-serif`;
-    const maxW = colW - 16;
-    let w = ctx.measureText(st.v).width;
-    if (w > maxW) {
-      size = Math.max(26, Math.floor(size * maxW / w));
-      ctx.font = `700 ${size}px Inter, sans-serif`;
-    }
+    // Фиксированный размер шрифта для всех колонок
+    ctx.font = '700 44px Inter, sans-serif';
     ctx.fillText(st.v, cx, H - 220);
     ctx.fillStyle = '#6b6875';
-    let lSize = 20;
-    ctx.font = `600 ${lSize}px Inter, sans-serif`;
-    const lw = ctx.measureText(st.l.toUpperCase()).width;
-    if (lw > maxW) {
-      lSize = Math.max(14, Math.floor(lSize * maxW / lw));
-      ctx.font = `600 ${lSize}px Inter, sans-serif`;
-    }
+    ctx.font = '600 18px Inter, sans-serif';
     ctx.fillText(st.l.toUpperCase(), cx, H - 172);
   });
 
