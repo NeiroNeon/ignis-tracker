@@ -138,10 +138,11 @@
       ctx.strokeStyle = p.color + '55';
       ctx.stroke();
       
-      // Рендерим SVG иконку
+      // Рендерим SVG иконку (закрашиваем в цвет профессии)
       const iconSvg = PROF_ICONS[p.icon] || PROF_ICONS.anvil;
+      const coloredSvg = iconSvg.replace(/currentColor/g, p.color);
       const img = new Image();
-      const svgBlob = new Blob([iconSvg], { type: 'image/svg+xml' });
+      const svgBlob = new Blob([coloredSvg], { type: 'image/svg+xml' });
       const svgUrl = URL.createObjectURL(svgBlob);
       
       await new Promise((resolve) => {
