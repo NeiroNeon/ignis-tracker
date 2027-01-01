@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Предпросмотр карточки профессии</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      color: #f4f2ee;
+      font-family: Inter, system-ui, sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #ff7a18;
+    }
+    #card {
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      max-width: 100%;
+      height: auto;
+    }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background: #ff7a18;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #e56a15; }
+    button:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <h1>Предпросмотр карточки профессии</h1>
+  <canvas id="card"></canvas>
+  <div class="controls">
+    <button onclick="renderCard()">Перерендерить</button>
+    <button onclick="downloadCard()">Скачать PNG</button>
+  </div>
+
+  <script type="module">
+    import { PROF_ICONS } from './js/config.js';
+
+    // Тестовые данные профессии
+    const testProf = {
+      name: 'Кузнец',
+      desc: 'Крафт и улучшение снаряжения',
+      color: '#f5a524',
+      icon: 'anvil',
+      skills: [
+        { id: 1, ready: true },
+        { id: 2, ready: true },
+        { id: 3, ready: false },
+        { id: 4, ready: false },
+      ],
+    };
+
+    function isReady(skill) {
+      return skill.ready;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    async function renderCard() {
+      const p = testProf;
+      const W = 1080, H = 560, S = 2;
+      const cv = document.getElementById('card');
+      cv.width = W * S;
+      cv.height = H * S;
+      cv.style.width = W / 2 + 'px';
+      cv.style.height = H / 2 + 'px';
+      
+      const ctx = cv.getContext('2d');
+      ctx.scale(S, S);
+
+      // Фон: тёмный с огненным свечением
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#12101a');
+      bg.addColorStop(1, '#0a0a0f');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      
+      const glow = ctx.createRadialGradient(W * 0.85, -80, 40, W * 0.85, -80, 620);
+      glow.addColorStop(0, 'rgba(255,122,24,0.28)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+      
+      const glow2 = ctx.createRadialGradient(60, H + 60, 40, 60, H + 60, 520);
+      glow2.addColorStop(0, 'rgba(124,58,237,0.18)');
+      glow2.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Рамка карточки
+      roundRect(ctx, 48, 48, W - 96, H - 96, 36);
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Иконка профессии (SVG из PROF_ICONS)
+      const ix = 96, iy = 96, is = 120;
+      roundRect(ctx, ix, iy, is, is, 28);
+      ctx.fillStyle = p.color + '26';
+      ctx.fill();
+      ctx.strokeStyle = p.color + '55';
+      ctx.stroke();
+      
+      // Рендерим SVG иконку
+      const iconSvg = PROF_ICONS[p.icon] || PROF_ICONS.anvil;
+      const img = new Image();
+      const svgBlob = new Blob([iconSvg], { type: 'image/svg+xml' });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      
+      await new Promise((resolve) => {
+        img.onload = () => {
+          ctx.save();
+          ctx.translate(ix + is / 2, iy + is / 2);
+          const iconSize = is * 0.6;
+          ctx.drawImage(img, -iconSize / 2, -iconSize / 2, iconSize, iconSize);
+          ctx.restore();
+          URL.revokeObjectURL(svgUrl);
+          resolve();
+        };
+        img.onerror = () => {
+          // Fallback на первую букву если SVG не загрузился
+          ctx.fillStyle = p.color;
+          ctx.font = '700 58px Unbounded, Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText((p.name || '?').trim().charAt(0).toUpperCase(), ix + is / 2, iy + is / 2 + 4);
+          URL.revokeObjectURL(svgUrl);
+          resolve();
+        };
+        img.src = svgUrl;
+      });
+
+      // Название и описание
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f4f2ee';
+      ctx.font = '600 46px Unbounded, Inter, sans-serif';
+      ctx.fillText(p.name.slice(0, 24), ix + is + 32, iy + 42);
+      if (p.desc) {
+        ctx.fillStyle = '#a8a5b0';
+        ctx.font = '400 26px Inter, sans-serif';
+        ctx.fillText(p.desc.slice(0, 48), ix + is + 32, iy + 92);
+      }
+
+      // Статистика: 4 колонки
+      const ready = p.skills.filter(isReady).length;
+      const stats = [
+        { v: String(ready), l: 'готово', c: '#34d399' },
+        { v: String(p.skills.length - ready), l: 'на КД', c: '#f4f2ee' },
+        { v: '2,5–10 кк', l: 'коллы', c: '#f4f2ee' },
+        { v: '25–50', l: 'осколки', c: '#f4f2ee' },
+      ];
+      
+      // Колонки с равными отступами
+      const margin = 96;
+      const gap = 24;
+      const totalW = W - margin * 2;
+      const colW = (totalW - gap * (stats.length - 1)) / stats.length;
+      
+      stats.forEach((st, i) => {
+        const cx = margin + colW * i + gap * i + colW / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = st.c;
+        ctx.font = '700 44px Inter, sans-serif';
+        ctx.fillText(st.v, cx, H - 220);
+        ctx.fillStyle = '#6b6875';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText(st.l.toUpperCase(), cx, H - 172);
+      });
+
+      // Подвал: бренд
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b6875';
+      ctx.font = '500 22px Inter, sans-serif';
+      ctx.fillText('🔥 Трекер Игниса · neironeon.github.io/ignis-tracker', W / 2, H - 96);
+    }
+
+    function downloadCard() {
+      const cv = document.getElementById('card');
+      cv.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ignis-card-preview.png';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    // Рендерим при загрузке
+    window.renderCard = renderCard;
+    window.downloadCard = downloadCard;
+    renderCard();
+  </script>
+</body>
+</html>
