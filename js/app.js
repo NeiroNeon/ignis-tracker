@@ -1326,11 +1326,11 @@ function initSnow() {
   for (let i = 0; i < COUNT; i++) {
     const size = 5 + Math.random() * 14;
     const x = Math.random() * vw;
-    const duration = 7 + Math.random() * 13;
+    const duration = 15 + Math.random() * 20; // Замедлено: 15-35 сек вместо 7-20
     const delay = -Math.random() * duration;
-    const drift = (Math.random() - 0.5) * 220;
-    const spin = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 540);
-    const opacity = 0.35 + Math.random() * 0.65;
+    const drift = (Math.random() - 0.5) * 180; // Меньше снос: ±90px вместо ±110px
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360); // Меньше вращение: 180-540° вместо 180-720°
+    const opacity = 0.25 + Math.random() * 0.45; // Прозрачнее: 0.25-0.7 вместо 0.35-1.0
     
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'snowflake');
