@@ -119,8 +119,9 @@ function renderDashboard() {
       const chip = e.target.closest('[data-skill]');
       if (chip) {
         const skill = p.skills.find((s) => s.id === chip.dataset.skill);
-        if (skill) { openSaleSheet(p, skill); return; }
+        if (skill) { if (soundEnabled()) chime(); openSaleSheet(p, skill); return; }
       }
+      if (soundEnabled()) chime();
       setView('profession', p.id);
     });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); openProfSheet(p); });
@@ -216,7 +217,7 @@ function renderSkills() {
         </svg>
         <div class="cd-ring-label" data-role="ring-label">${ready ? '✓' : ''}</div>
       </div>`;
-    el.addEventListener('click', () => openSaleSheet(prof, skill));
+    el.addEventListener('click', () => { if (soundEnabled()) chime(); openSaleSheet(prof, skill); });
     el.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       openSkillMenu(prof, skill);
@@ -279,6 +280,26 @@ async function toggleNotify() {
 }
 
 $('btnNotify').addEventListener('click', toggleNotify);
+
+/* ================= Звук ================= */
+
+function soundEnabled() { return state.sound !== false; }
+
+function updateSoundBtn() {
+  const lbl = $('btnSoundLabel');
+  if (!lbl) return;
+  lbl.textContent = soundEnabled() ? 'Звук: вкл' : 'Звук: выкл';
+}
+
+function toggleSound() {
+  state.sound = !soundEnabled();
+  storage.save(state);
+  updateSoundBtn();
+  if (soundEnabled()) chime();
+  toast(soundEnabled() ? 'Звук включён' : 'Звук выключен');
+}
+
+$('btnSound').addEventListener('click', toggleSound);
 
 /** Системное уведомление о готовности навыка (только если вкладка скрыта) */
 function notifyReady(skillName, profName) {
@@ -356,7 +377,7 @@ function tick(force = false) {
     const becameReady = snap.split('|').filter((x) => x.endsWith(':1'))
       .filter((x) => !prev.includes(x));
     if (becameReady.length) {
-      chime();
+      if (soundEnabled()) chime();
       buzz([90, 60, 90]);
       const readyIds = becameReady.map((x) => x.split(':')[0]);
       const all = state.professions.flatMap((p) =>
@@ -1122,7 +1143,7 @@ $('btnClear').addEventListener('click', () => {
 /* ================= Навигация: события ================= */
 
 document.querySelectorAll('.nav-item').forEach((item) => {
-  const go = () => setView(item.dataset.tab);
+  const go = () => { if (soundEnabled()) chime(); setView(item.dataset.tab); };
   item.addEventListener('click', go);
   item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
@@ -1150,6 +1171,7 @@ buildSkillPicker();
 storage.save(state);
 applyTheme(state.theme || currentTheme());
 updateNotifyBtn();
+updateSoundBtn();
 startTimer();
 setView('dashboard');
 
