@@ -121,8 +121,8 @@ function renderDashboard() {
       <div class="prof-stats">
         <div class="prof-stat"><b class="ok">${ready}</b><span>готово</span></div>
         <div class="prof-stat"><b>${p.skills.length - ready}</b><span>на КД</span></div>
-        <div class="prof-stat"><b class="em">≈ 2,5–10 кк</b><span>коллы</span></div>
-        <div class="prof-stat"><b class="em">≈ 25–50 <svg class="crystal-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12l10 10 10-10z" transform="scale(1, 1.4) translate(0, -3.5)"/></svg></b><span>осколки</span></div>
+        <div class="prof-stat"><b class="em">2,5–10 кк</b><span>коллы</span></div>
+        <div class="prof-stat"><b class="em">25–50 <svg class="crystal-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12l10 10 10-10z" transform="scale(1, 1.4) translate(0, -3.5)"/></svg></b><span>осколки</span></div>
       </div>
       ${renderCdStrip(p)}`;
     el.addEventListener('click', (e) => {
