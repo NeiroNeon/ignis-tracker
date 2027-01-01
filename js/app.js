@@ -39,6 +39,10 @@ $('btnTheme').addEventListener('click', () => {
   toast(next === 'light' ? 'Светлая тема' : 'Тёмная тема');
 });
 
+$('btnReload').addEventListener('click', () => {
+  location.reload();
+});
+
 /* ================= Навигация ================= */
 
 function setView(next, profId = null) {
@@ -1054,6 +1058,33 @@ $('btnExportCsv').addEventListener('click', () => {
 });
 
 $('btnImport').addEventListener('click', () => $('fileInput').click());
+
+$('btnCopy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(storage.exportJson(state));
+    toast('JSON скопирован в буфер');
+  } catch {
+    toast('Не удалось скопировать');
+  }
+});
+
+$('btnPaste').addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    const parsed = storage.normalize(JSON.parse(text));
+    if (!parsed) throw new Error('bad');
+    confirmSheet('Вставить данные из буфера? Текущие будут заменены.', () => {
+      state = parsed;
+      storage.save(state);
+      activeProfId = null;
+      setView('dashboard');
+      renderAll();
+      toast('Данные вставлены');
+    });
+  } catch {
+    toast('Буфер пуст или содержит не JSON');
+  }
+});
 
 $('fileInput').addEventListener('change', (e) => {
   const file = e.target.files[0];
