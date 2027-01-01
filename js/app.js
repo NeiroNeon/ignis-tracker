@@ -108,8 +108,17 @@ function renderDashboard() {
         <div class="prof-stat"><b>${p.skills.length - ready}</b><span>на КД</span></div>
         <div class="prof-stat"><b>${sales}</b><span>продаж</span></div>
         <div class="prof-stat"><b class="em">${fmtMoney(income)}</b><span>доход ${CONFIG.currency}</span></div>
-      </div>`;
-    el.addEventListener('click', () => setView('profession', p.id));
+      </div>
+      ${renderCdStrip(p)}`;
+    el.addEventListener('click', (e) => {
+      // Тап по чипу навыка → продажа; по карте → в профессию
+      const chip = e.target.closest('[data-skill]');
+      if (chip) {
+        const skill = p.skills.find((s) => s.id === chip.dataset.skill);
+        if (skill) { openSaleSheet(p, skill); return; }
+      }
+      setView('profession', p.id);
+    });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); openProfSheet(p); });
     // Долгое нажатие → меню карточки: редактирование / поделиться
     let pressT = null;
@@ -125,6 +134,44 @@ function renderDashboard() {
   });
   grid.append(...cards);
   cascade([...grid.children], 80);
+  updateDashboardCd(); // живой остаток на чипах
+}
+
+/** Полоска навыков на карточке профессии: сначала готовые, затем чипы с остатком КД */
+function renderCdStrip(p) {
+  const ready = p.skills.filter(isReady);
+  const cooling = p.skills
+    .filter((s) => {
+      const st = skillState(s.id);
+      return st.readyAt && !isReady(s);
+    })
+    .sort((a, b) => skillState(a.id).readyAt - skillState(b.id).readyAt);
+  if (!ready.length && !cooling.length) return '';
+  const chip = (s, isReadySkill) => {
+    const st = skillState(s.id);
+    const color = SKILL_COLORS[s.icon] || '#f5a524';
+    const time = isReadySkill
+      ? 'Готово'
+      : fmtMs((st.readyAt || 0) - Date.now());
+    return `<button class="cd-chip${isReadySkill ? ' ready' : ''}" data-skill="${escAttr(s.id)}" title="${escAttr(s.name)}" style="--chip-color:${color}">
+      <span class="cd-chip-ic">${SKILL_ICONS[s.icon] || SKILL_ICONS.star}</span>
+      <b class="cd-chip-time" data-cd="${s.id}">${time}</b>
+    </button>`;
+  };
+  const chips = [...ready.map((s) => chip(s, true)), ...cooling.map((s) => chip(s, false))].join('');
+  const label = ready.length && !cooling.length ? 'Готово' : 'Навыки';
+  return `<div class="cd-strip"><span class="cd-strip-label">${label}</span><div class="cd-chips">${chips}</div></div>`;
+}
+
+/** Живой пересчёт остатков на дашборде (вызывается из tick каждую секунду) */
+function updateDashboardCd() {
+  document.querySelectorAll('[data-cd]').forEach((b) => {
+    const st = skillState(b.dataset.cd);
+    if (!st.readyAt) return;
+    const left = st.readyAt - Date.now();
+    b.textContent = left > 0 ? fmtMs(left) : 'Готово';
+    if (left <= 0) b.closest('.cd-chip')?.classList.add('ready');
+  });
 }
 
 /* ================= Навыки ================= */
@@ -282,6 +329,7 @@ function tick(force = false) {
     p.skills.map((s) => `${s.id}:${isReady(s) ? 1 : 0}`)).join('|');
   if (snap === readySnap && !force) {
     if (view === 'profession') updateRings(); // точечное обновление без пересборки DOM
+    if (view === 'dashboard') updateDashboardCd(); // живой остаток на чипах КД
     return;
   }
   const prev = readySnap;
@@ -297,6 +345,8 @@ function tick(force = false) {
       });
     }
   }
+  // Статусы КД изменились — пересобираем дашборд (чипы появляются/исчезают)
+  if (view === 'dashboard' && prev) renderDashboard();
   // Сигналы «КД готов» — из любой вкладки приложения
   if (prev && !force) {
     const becameReady = snap.split('|').filter((x) => x.endsWith(':1'))

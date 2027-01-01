@@ -222,6 +222,75 @@ body, .card, .sheet, .nav, .input, .cal-day, .icon-pick {
 .prof-stat .em { color: var(--accent); }
 .prof-stat .ok { color: var(--success); }
 
+/* --- Полоска навыков на КД (дашборд) --- */
+.cd-strip {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cd-strip-label {
+  font-size: 10px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.cd-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+  padding: 2px 0;
+}
+.cd-chips::-webkit-scrollbar { display: none; }
+.cd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--chip-color, var(--accent)) 30%, transparent);
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 10%, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+}
+.cd-chip:active { transform: scale(0.95); }
+.cd-chip:hover {
+  border-color: color-mix(in srgb, var(--chip-color, var(--accent)) 55%, transparent);
+  background: color-mix(in srgb, var(--chip-color, var(--accent)) 18%, transparent);
+}
+.cd-chip-ic {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--chip-color, var(--accent));
+}
+.cd-chip-ic svg { width: 13px; height: 13px; }
+
+.cd-chip-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--info);
+  font-size: 11.5px;
+}
+/* Готовый навык на чипе — зелёная пометка */
+.cd-chip.ready {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+.cd-chip.ready .cd-chip-ic { color: var(--success); }
+.cd-chip.ready .cd-chip-time { color: var(--success); }
+
 /* --- Навыки --- */
 .skill-list { display: flex; flex-direction: column; gap: 12px; }
 .skill-card {
