@@ -5,7 +5,7 @@
 import { CONFIG, PALETTE, PROF_ICONS, SKILL_ICONS, SKILL_COLORS } from './config.js';
 import { esc, escAttr, safeId, genId, fmtMs, fmtMoney, fmtPrice, fmtDate, fmtTime, dayKey, download } from './utils.js';
 import { Storage } from './storage.js';
-import { countUp, cascade, ripple, pulse, toast, chime, buzz } from './motion.js';
+import { countUp, cascade, ripple, pulse, toast, buzz } from './motion.js';
 import { playSound, initAudio } from './sounds.js';
 
 const $ = (id) => document.getElementById(id);
@@ -132,9 +132,9 @@ function renderDashboard() {
       const chip = e.target.closest('[data-skill]');
       if (chip) {
         const skill = p.skills.find((s) => s.id === chip.dataset.skill);
-        if (skill) { if (soundEnabled()) chime(); openSaleSheet(p, skill); return; }
+        if (skill) { if (soundEnabled()) playSound('sale'); openSaleSheet(p, skill); return; }
       }
-      if (soundEnabled()) chime();
+      if (soundEnabled()) playSound('tabSwitch');
       setView('profession', p.id);
     });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); openProfSheet(p); });
@@ -230,7 +230,7 @@ function renderSkills() {
         </svg>
         <div class="cd-ring-label" data-role="ring-label">${ready ? '✓' : ''}</div>
       </div>`;
-    el.addEventListener('click', () => { if (soundEnabled()) chime(); openSaleSheet(prof, skill); });
+    el.addEventListener('click', () => { if (soundEnabled()) playSound('sale'); openSaleSheet(prof, skill); });
     el.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       openSkillMenu(prof, skill);
@@ -308,7 +308,7 @@ function toggleSound() {
   state.sound = !soundEnabled();
   storage.save(state);
   updateSoundBtn();
-  if (soundEnabled()) chime();
+  if (soundEnabled()) playSound('sale');
   toast(soundEnabled() ? 'Звук включён' : 'Звук выключен');
 }
 
@@ -390,7 +390,7 @@ function tick(force = false) {
     const becameReady = snap.split('|').filter((x) => x.endsWith(':1'))
       .filter((x) => !prev.includes(x));
     if (becameReady.length) {
-      if (soundEnabled()) chime();
+      if (soundEnabled()) playSound('ready');
       buzz([90, 60, 90]);
       const readyIds = becameReady.map((x) => x.split(':')[0]);
       const all = state.professions.flatMap((p) =>
@@ -1393,7 +1393,7 @@ $('btnClear').addEventListener('click', () => {
 /* ================= Навигация: события ================= */
 
 document.querySelectorAll('.nav-item').forEach((item) => {
-  const go = () => { if (soundEnabled()) chime(); setView(item.dataset.tab); };
+  const go = () => { if (soundEnabled()) playSound('tabSwitch'); setView(item.dataset.tab); };
   item.addEventListener('click', go);
   item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
