@@ -6,7 +6,6 @@ import { CONFIG, PALETTE, PROF_ICONS, SKILL_ICONS, SKILL_COLORS } from './config
 import { esc, escAttr, safeId, genId, fmtMs, fmtMoney, fmtPrice, fmtDate, fmtTime, dayKey, download } from './utils.js';
 import { Storage } from './storage.js';
 import { countUp, cascade, ripple, pulse, toast, buzz } from './motion.js';
-import { playSound, initAudio } from './sounds.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -71,7 +70,6 @@ function setView(next, profId = null) {
     : CONFIG.name;
   $('fab').classList.toggle('hidden', !['dashboard', 'profession'].includes(next));
   $('contentRoot').scrollTop = 0;
-  // звук убран
   render();
 }
 
@@ -132,9 +130,7 @@ function renderDashboard() {
       const chip = e.target.closest('[data-skill]');
       if (chip) {
         const skill = p.skills.find((s) => s.id === chip.dataset.skill);
-        if (skill) { // звук убран openSaleSheet(p, skill); return; }
       }
-      // звук убран
       setView('profession', p.id);
     });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); openProfSheet(p); });
@@ -230,7 +226,6 @@ function renderSkills() {
         </svg>
         <div class="cd-ring-label" data-role="ring-label">${ready ? '✓' : ''}</div>
       </div>`;
-    el.addEventListener('click', () => { // звук убран openSaleSheet(prof, skill); });
     el.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       openSkillMenu(prof, skill);
@@ -296,23 +291,9 @@ $('btnNotify').addEventListener('click', toggleNotify);
 
 /* ================= Звук ================= */
 
-function soundEnabled() { return state.sound !== false; }
 
-function updateSoundBtn() {
-  const lbl = $('btnSoundLabel');
-  if (!lbl) return;
-  lbl.textContent = soundEnabled() ? 'Звук: вкл' : 'Звук: выкл';
-}
 
-function toggleSound() {
-  state.sound = !soundEnabled();
-  storage.save(state);
-  updateSoundBtn();
-  if (soundEnabled()) playSound('tap');
-  toast(soundEnabled() ? 'Звук включён' : 'Звук выключен');
-}
 
-$('btnSound').addEventListener('click', toggleSound);
 
 /** Системное уведомление о готовности навыка (только если вкладка скрыта) */
 function notifyReady(skillName, profName) {
@@ -390,7 +371,6 @@ function tick(force = false) {
     const becameReady = snap.split('|').filter((x) => x.endsWith(':1'))
       .filter((x) => !prev.includes(x));
     if (becameReady.length) {
-      // звук убран
       buzz([90, 60, 90]);
       const readyIds = becameReady.map((x) => x.split(':')[0]);
       const all = state.professions.flatMap((p) =>
@@ -621,10 +601,8 @@ $('saleSave').addEventListener('click', () => {
   st.sales.push({ at: Date.now(), sum, note });
   if (isReady(skill)) {
     st.readyAt = Date.now() + prof.cdHours * 3600 * 1000;
-    // звук убран
     toast(`Продажа за ${fmtMoney(sum)} ${CONFIG.currency} — КД запущен на ${prof.cdHours} ч.`);
   } else {
-    // звук убран
     toast('Продажа записана');
   }
   storage.save(state);
@@ -1368,12 +1346,10 @@ function toggleSnow() {
     initSnow();
     svg.style.display = 'block';
     if (label) label.textContent = 'Снежинки: вкл';
-    // звук убран
     toast('Снежинки включены ❄');
   } else {
     svg.style.display = 'none';
     if (label) label.textContent = 'Снежинки: выкл';
-    // звук убран
     toast('Снежинки выключены');
   }
 }
@@ -1393,7 +1369,6 @@ $('btnClear').addEventListener('click', () => {
 /* ================= Навигация: события ================= */
 
 document.querySelectorAll('.nav-item').forEach((item) => {
-  const go = () => { // звук убран setView(item.dataset.tab); };
   item.addEventListener('click', go);
   item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
@@ -1421,7 +1396,6 @@ buildSkillPicker();
 storage.save(state);
 applyTheme(state.theme || currentTheme());
 updateNotifyBtn();
-updateSoundBtn();
 startTimer();
 setView('dashboard');
 
@@ -1483,26 +1457,3 @@ if ('serviceWorker' in navigator) {
   } else if (action === 'export') $('btnExport').click();
 })();
 
-/* ================= Инициализация аудио ================= */
-
-// Инициализируем аудио-контекст при первом взаимодействии
-let audioInitialized = false;
-function initAudioOnInteraction() {
-  if (audioInitialized) return;
-  initAudio();
-  audioInitialized = true;
-  document.removeEventListener('click', initAudioOnInteraction);
-  document.removeEventListener('touchstart', initAudioOnInteraction);
-}
-
-document.addEventListener('click', initAudioOnInteraction);
-document.addEventListener('touchstart', initAudioOnInteraction);
-
-/* ================= Звук на все кнопки ================= */
-
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('button, .btn, [role="button"]');
-  if (btn && soundEnabled()) {
-    playSound('tap');
-  }
-});
