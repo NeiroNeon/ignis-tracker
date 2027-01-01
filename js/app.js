@@ -1029,8 +1029,8 @@ async function shareProfCard(p) {
   const stats = [
     { v: String(ready), l: 'готово', c: '#34d399' },
     { v: String(p.skills.length - ready), l: 'на КД', c: '#f4f2ee' },
-    { v: '≈ 2,5–10 кк', l: 'коллы', c: '#f4f2ee' },
-    { v: '≈ 25–50', l: 'осколки', c: '#f4f2ee' },
+    { v: '2,5–10 кк', l: 'коллы', c: '#f4f2ee' },
+    { v: '25–50', l: 'осколки', c: '#f4f2ee' },
   ];
   const colW = (W - 192) / stats.length;
   stats.forEach((st, i) => {
