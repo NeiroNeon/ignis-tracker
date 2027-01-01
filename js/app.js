@@ -1329,7 +1329,7 @@ function initSnow() {
     const duration = 20 + Math.random() * 15; // Ещё медленнее: 20-35 сек
     const delay = -Math.random() * duration;
     const drift = (Math.random() - 0.5) * 120; // Ещё меньше снос: ±60px
-    const spin = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 180); // Минимальное вращение: 90-270°
+    const spin = 0; // Вращение отключено для производительности
     const opacity = 0.2 + Math.random() * 0.4; // Ещё прозрачнее: 0.2-0.6
     
     const g = document.createElementNS(NS, 'g');
