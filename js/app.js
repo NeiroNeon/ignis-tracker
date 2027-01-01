@@ -39,8 +39,15 @@ $('btnTheme').addEventListener('click', () => {
   toast(next === 'light' ? 'Светлая тема' : 'Тёмная тема');
 });
 
-$('btnReload').addEventListener('click', () => {
-  location.reload();
+$('btnReload').addEventListener('click', async () => {
+  // Очищаем кеш service worker перед перезагрузкой
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.update()));
+    const cacheNames = await caches.keys();
+    await Promise.all(cacheNames.map((name) => caches.delete(name)));
+  }
+  location.reload(true);
 });
 
 /* ================= Навигация ================= */
