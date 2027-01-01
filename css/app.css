@@ -991,3 +991,30 @@ input, textarea, [contenteditable] {
   -ms-user-select: text;
   user-select: text;
 }
+
+/* ================= Полное отключение системной подсветки тапа ================= */
+
+html, body {
+  -webkit-touch-callout: none; /* Отключает контекстное меню при долгом тапе (iOS) */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent; /* Убирает голубоватое выделение (iOS/Android) */
+  touch-action: manipulation; /* Убирает задержку 300ms и двойной тап зум */
+}
+
+button, a, .card, .chip, .prof-card, .skill-card {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* Разрешаем выделение только для полей ввода */
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
